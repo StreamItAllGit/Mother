@@ -11,5 +11,5 @@
 - Local-only plans & reports (gitignored): `Dev/docs/plans/`, `Dev/docs/reports/`
 
 ## 3. Governance, Discord & Notion
-- **Standards & QA:** Dev Bible standards (read-only) | `@dean` Dual-Gate | `@inspecter` Unit & Log QA | `@tessa` Docs
+- **Standards & QA:** Dev Bible standards (read-only) | Dual-gate plan and build review | Unit & log QA | Docs sync
 - **Discord & Notion:** Release-only `/post` via `active.state` `discordPost` tagging `@StreamDoesDev` (human-gated); Notion `<NOTION_PROJECT_PAGE_ID>` / `<NOTION_TASK_LIST_COLLECTION>` (manual-only; local IDs in gitignored `Dev/data/notion_hub.local.json`)
