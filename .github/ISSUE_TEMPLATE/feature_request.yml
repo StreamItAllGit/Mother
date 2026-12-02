@@ -1,0 +1,34 @@
+name: Feature Request
+description: Propose a new capability, manifest contract improvement, or UX enhancement for Mother
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: target_area
+    attributes:
+      label: Target Surface
+      options:
+        - Manifest Discovery & Dynamic Onboarding
+        - Process Supervision, Cold-Wake & Scheduler
+        - Disk Traffic Cop & Coexistence Broker
+        - Power Coordinator & Watchdog
+        - Gateway Proxy, Tailscale & Mobile PWA
+        - Desktop Shell & Terminal UX
+        - Installer & Packaging
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What suite coordination, daemon supervision, or UX gap should Mother solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design / Contract
+      description: Suggested manifest fields, API routes, CLI flags, or UI behavior.
+    validations:
+      required: true

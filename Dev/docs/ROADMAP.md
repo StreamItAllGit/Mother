@@ -1,6 +1,6 @@
 # Mother — Strategic Roadmap & Milestones
 
-Current baseline: **v0.3.0 (Public Beta)** | Active target: **v0.4.0 (Zero-Update App Onboarding)** | Goal: **v1.0.0** | See [CHANGELOG.md](CHANGELOG.md) for release notes.
+Current baseline: **v0.3.0 (Public Beta)** | Active target: **v0.4.0 (Zero-Update App Onboarding)** | Goal: **v1.0.0** | See [CHANGELOG.md](../../CHANGELOG.md) for release notes.
 
 ---
 
@@ -21,13 +21,14 @@ flowchart LR
 
 ---
 
-## 2. Active Next Milestone: v0.4.0 — Zero-Update App Onboarding & Pluggable Suite UX
+## 2. Active In-Dev Milestone: v0.4.0 — Zero-Update App Onboarding & Pluggable Suite UX
 
 Allow operators and third-party developers to register, validate, inspect, and unregister any compliant application dynamically at runtime without modifying `Mother`.
 
 - [ ] **Dynamic Registration API & CLI:** Add CLI `--register-app`, `--unregister-app`, and `--validate-manifest`, plus REST `POST /api/v1/suite/apps/register` and `DELETE /api/v1/suite/apps/{appId}` storing managed entries in `data/manifests/<appId>.json` using canonical target path keys (`targetInstallDir`/`productionSubpath`) rather than legacy aliases.
 - [ ] **Security & Process Containment Guards:** Add `ManifestValidator` (strict `appId` slug regex, `installDir` path containment, shell/UNC/traversal/`internalPort == motherPort`/command-metacharacter rejection), `LoopbackCsrfGuardMiddleware` (`Host`/`Origin` enforcement on mutating `/api/v1/*` routes), and graceful child process shutdown on unregister/reload so zero orphan workers remain.
 - [ ] **Dynamic Pluggable UI & Onboarding Guide:** Build the `+ Register App` drawer, dynamic `Alt+1..9` tab switching enhancements, validated `?tab=` routing, custom icon/accent rendering, and `Dev/docs/INTERFACES.ThirdPartyApps.md` using neutral examples (`demo-worker`, `media-tool`).
+- [ ] **Live Manifest Auto-Discovery & Audit Hygiene:** Add debounced `FileSystemWatcher` + periodic fallback reload in `MotherRuntime` with SSE fleet-change notifications so newly installed sister apps appear without restart, isolate `stage2_mother_e2e.py` to per-run clean sandbox roots, and resolve static-scanner `ERR-001` empty `catch {}` blocks in `app.js`.
 - [ ] **Verification Gate:** Security negative unit tests (traversal, shell injection, CSRF origin rejection, orphan cleanup) and Stage 2 4-Drive Sandbox E2E registering two custom sandbox apps, rejecting a malformed manifest cleanly, and persisting registration across restarts with inspected screenshots.
 
 ---
@@ -64,10 +65,10 @@ Allow operators and third-party developers to register, validate, inspect, and u
 
 ## 4. Completed Milestones
 
-- [x] **v0.3.0 (2026-11-19):** Upgraded to `Foundation v0.5.1` (including zero-dependency ISO/IEC 18004 QR code SVG generation), removed all hardcoded legacy sister-app defaults for a clean 0-app empty state and Doctor `"pass"`, guarded `port <= 0` (`503 NO_HTTP_ENDPOINT`), inverted manifest discovery precedence, upgraded `.coexistence.json` to `schemaVersion: 2`, migrated settings non-destructively to `data/config/settings.json` (`schemaVersion: 2`), shipped self-contained `win-x64` `Mother.App` + NativeAOT/trimmed `Mother.exe` launcher + WebView2 runtime fallback, closed Stage 2 4-drive sandbox containment (`ExitCode = 3`) and Debug-only UI automation (`ExitCode = 2` fail-closed in Release), adopted declarative `installer.manifest.json` v2 + `StandardInstallerHost` + 7-file `Releases\v0.3.0\` (`Portable.zip` + hardlinked `Latest\`, retiring the legacy standalone installer folder), added root `SECURITY.md` & `CONTRIBUTING.md`, scrubbed technical manuals, and passed `40/40` isolated xUnit tests + Two-Build Stage 2 Sandbox E2E verification (pending final history scrub and human-gated public Beta launch). ([Notes](CHANGELOG.md#030---2026-11-19))
-- [x] **v0.2.0-hf.1 (2026-11-15):** Updated to `Foundation v0.4.1-hf.1`, standardized isolated test execution (`APP_ISOLATED_TEST=1`) and `UiPresentationMode.TrayOrBackground`, and retired legacy external test harnesses (`35/35` passing tests). ([Notes](CHANGELOG.md#020-hf1---2026-11-15))
-- [x] **v0.2.0 (2026-11-15):** Adopted the `StreamItAll\Mother\Mother\` install layout, sibling discovery, `WorkerLaunchCommandBuilder`, `FleetScheduleEvaluator` (`schedules[]` + `/api/v1/scheduler/defer`), idle hibernation, `307 /app/{appId}` subpath proxy, expanded terminal diagnostics, and initial Git scrub. ([Notes](CHANGELOG.md#020---2026-11-15))
-- [x] **v0.1.0 (2026-11-12):** Shipped initial Shared Suite Daemon (`:5100`), Kestrel gateway, `.hklock` Traffic Cop, Coexistence Broker, Post-Run Power Coordinator, Titanium Sky WebView2 + PWA UI, clean-root launcher, and single-EXE installer. ([Notes](CHANGELOG.md#010---2026-11-12))
+- [x] **v0.3.0 (2026-11-19):** Upgraded to `Foundation v0.5.1` (including zero-dependency ISO/IEC 18004 QR code SVG generation), removed all hardcoded legacy sister-app defaults for a clean 0-app empty state and Doctor `"pass"`, guarded `port <= 0` (`503 NO_HTTP_ENDPOINT`), inverted manifest discovery precedence, upgraded `.coexistence.json` to `schemaVersion: 2`, migrated settings non-destructively to `data/config/settings.json` (`schemaVersion: 2`), shipped self-contained `win-x64` `Mother.App` + NativeAOT/trimmed `Mother.exe` launcher + WebView2 runtime fallback, closed Stage 2 4-drive sandbox containment (`ExitCode = 3`) and Debug-only UI automation (`ExitCode = 2` fail-closed in Release), adopted declarative `installer.manifest.json` v2 + `StandardInstallerHost` + 7-file `Releases\v0.3.0\` (`Portable.zip` + hardlinked `Latest\`, retiring the legacy standalone installer folder), added root `SECURITY.md` & `CONTRIBUTING.md`, scrubbed technical manuals, and passed `40/40` isolated xUnit tests + Two-Build Stage 2 Sandbox E2E verification (pending final history scrub and human-gated public Beta launch). ([Notes](../../CHANGELOG.md#030---2026-11-19))
+- [x] **v0.2.0-hf.1 (2026-11-15):** Updated to `Foundation v0.4.1-hf.1`, standardized isolated test execution (`APP_ISOLATED_TEST=1`) and `UiPresentationMode.TrayOrBackground`, and retired legacy external test harnesses (`35/35` passing tests). ([Notes](../../CHANGELOG.md#020-hf1---2026-11-15))
+- [x] **v0.2.0 (2026-11-15):** Adopted the `StreamItAll\Mother\Mother\` install layout, sibling discovery, `WorkerLaunchCommandBuilder`, `FleetScheduleEvaluator` (`schedules[]` + `/api/v1/scheduler/defer`), idle hibernation, `307 /app/{appId}` subpath proxy, expanded terminal diagnostics, and initial Git scrub. ([Notes](../../CHANGELOG.md#020---2026-11-15))
+- [x] **v0.1.0 (2026-11-12):** Shipped initial Shared Suite Daemon (`:5100`), Kestrel gateway, `.hklock` Traffic Cop, Coexistence Broker, Post-Run Power Coordinator, Titanium Sky WebView2 + PWA UI, clean-root launcher, and single-EXE installer. ([Notes](../../CHANGELOG.md#010---2026-11-12))
 
 ---
 

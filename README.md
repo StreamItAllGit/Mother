@@ -37,7 +37,7 @@ Zero-to-many installations (`0..N` registered apps) work out of the box: `Mother
 
 - Windows 10 or Windows 11 (`win-x64`)
 - End-user installers (`Mother-Setup-v0.3.0-win-x64.exe`) and portable archives (`Mother-v0.3.0-win-x64-Portable.zip`) ship **self-contained** (`win-x64`, no separate .NET Runtime install required)
-- Building from source requires **.NET 8 SDK** and the `Foundation v0.5.1` SDK bundle (see [CONTRIBUTING.md](CONTRIBUTING.md))
+- Building from source requires **.NET 8 SDK** and the `Foundation v0.5.1` SDK bundle (see [CONTRIBUTING.md](.github/CONTRIBUTING.md))
 - Microsoft Edge WebView2 Evergreen Runtime (for embedded desktop shell mode; includes an automatic browser-launch fallback panel if missing)
 
 ### Quick Try
@@ -91,15 +91,24 @@ Releases follow an explicit human-reviewed publishing flow across three distribu
 
 ## Documentation
 
-- [Features](FEATURES.md) — Current capabilities, extension points, and coexistence matrix
-- [Roadmap](ROADMAP.md) — Milestone trajectory from `v0.3.0` Public Beta through `v1.0.0`
+- [Features](Dev/docs/FEATURES.md) — Current capabilities, extension points, and coexistence matrix
+- [Roadmap](Dev/docs/ROADMAP.md) — Milestone trajectory from `v0.3.0` Public Beta through `v1.0.0`
 - [Changelog](CHANGELOG.md) — Version history ledger
-- [Contributing](CONTRIBUTING.md) — Contributor setup (`Foundation v0.5.1` SDK ZIP), build, and test guide
-- [Security Policy](SECURITY.md) — Vulnerability disclosure, network binding, and containment guarantees
+- [Contributing](.github/CONTRIBUTING.md) — Contributor setup (`Foundation v0.5.1` SDK ZIP), build, and test guide
+- [Security Policy](.github/SECURITY.md) — Vulnerability disclosure, network binding, and containment guarantees
 - [User Guide](Dev/docs/USER_GUIDE.md) — Installation, portable setup, UI walkthrough, and workflows
 - [Architecture](Dev/docs/ARCHITECTURE.md) — System design, symbol registry, and design decisions
 - [Interfaces](Dev/docs/INTERFACES.md) — REST API, SSE streams, manifests, and database schema
 - [Operations](Dev/docs/OPERATIONS.md) — CLI flags, configuration, backups, and incident playbooks
+
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Authors:** Repository contributors and maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
+- **Reviewers:** Repository maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
+- **Approvers:** Repository owners ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
+- **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ## License & Legal
 

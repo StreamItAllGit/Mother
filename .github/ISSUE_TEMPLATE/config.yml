@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/StreamItAllGit/Mother/blob/main/.github/SECURITY.md
+    about: Please follow our coordinated disclosure guide instead of filing public security issues.
+  - name: Beta Releases & Downloads
+    url: https://github.com/StreamItAllGit/Mother/releases
+    about: Browse Windows installers, portable ZIPs, checksums, and release notes.

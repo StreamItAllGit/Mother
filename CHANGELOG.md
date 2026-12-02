@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning (`MAJOR.MINOR.PATCH`)](https://
 
 ## [Unreleased]
 
+
+### Changed
+- **Workspace Hygiene (`/clean` -- 2026-11-20)**: purged 29.92 MB of disposable caches.
 ## [0.3.0] - 2026-11-19
 ### Added
 - **Universal 0-App Empty State & Non-HTTP Proxy Guard**:

@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a bug or regression in Mother (daemon, gateway proxy, WebView2/PWA shell, launcher, or installer)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Module
+      options:
+        - Mother.Core (Discovery, Traffic Cop, Scheduler, Power)
+        - Mother.Server (Kestrel Gateway, Proxy, SSE, QR)
+        - Mother.App (Tray Sentinel, WebView2 Shell)
+        - Mother.Launcher (NativeAOT / CLI Shim)
+        - Mother.Installer (Setup & Uninstall)
+        - WebUI / Mobile PWA (wwwroot)
+        - Build, Packaging & Scripts
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mother Version
+      description: Version string or Git commit SHA where you observed the issue.
+      placeholder: "e.g., v0.3.0 (Beta)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: Clear explanation of expected vs. actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal manifest snippet, CLI flags, or UI steps that trigger the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Environment & Redacted Logs
+      description: Windows version, .NET/WebView2 details, or redacted JSONL/Doctor output (strip any personal paths or secrets).
+      render: text

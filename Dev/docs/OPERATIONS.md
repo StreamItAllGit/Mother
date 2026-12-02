@@ -28,10 +28,11 @@ This operational runbook documents the Studio/Suite umbrella and development fol
 
 <repo-root>\                                           # DEVELOPMENT WORKSPACE (Tier A 4-Folder)
 ├── active.state                                       # Single Lifecycle Marker (version: "0.3.0", activeMilestone: "0.4.0", MPL-2.0)
-├── AGENTS.md / LICENSE / README.md / FEATURES.md / ROADMAP.md / CHANGELOG.md / SECURITY.md / CONTRIBUTING.md
+├── LICENSE / README.md / CHANGELOG.md                 # Public root metadata (plus .github/{CONTRIBUTING,SECURITY,CODE_OF_CONDUCT}.md)
 ├── Archive\                                           # Compressed .7z version & pre-filter snapshots
 ├── Builds\v0.3.0\                                     # Clean-Root staged runtime (no AGENTS.md, no loose LICENSE, no .pdb)
-├── Dev\                                               # Mother.slnx, Mother.code-workspace, <= 400 SLOC slices, deploy.ps1, package_installer.ps1
+├── Dev\                                               # Mother.slnx, Mother.code-workspace, AGENTS.md, <= 400 SLOC slices, deploy.ps1, package_installer.ps1
+│   ├── docs\                                          # CHARTER, DESIGN*, FEATURES, ROADMAP, ARCHITECTURE, INTERFACES, OPERATIONS*, USER_GUIDE
 │   ├── lib\                                           # Gitignored Foundation v0.5.1 SDK binaries
 │   └── tools\stage2_mother_e2e.py                     # Two-Build 4-drive sandbox E2E harness
 └── Releases\                                          # 7-file v0.3.0\ + hardlinked Latest\ + v0.3.0.7z + Latest.7z
@@ -72,7 +73,7 @@ This operational runbook documents the Studio/Suite umbrella and development fol
 
 ## 3. `Foundation v0.5.1` SDK Setup & Settings v2 Migration (`data\config\settings.json`)
 
-- **Clean-Room SDK Setup (`Dev\deploy.ps1`):** `Dev\lib\Foundation.*.dll` binaries are gitignored. Contributors download `Foundation-v0.5.1.zip` from `StreamItAllGit/Foundation` Releases, extract `Foundation.*.dll` into `Dev\lib\`, and place **strictly the 3 vanilla runtime assets** (`foundation-tokens.css`, `foundation-terminal.css`, `foundation-terminal.js`) into `Dev\Mother.Server\wwwroot\vendor\foundation\` (never copy `.tsx`/`.ts` files into `wwwroot\`). See `CONTRIBUTING.md` for full setup steps.
+- **Clean-Room SDK Setup (`Dev\deploy.ps1`):** `Dev\lib\Foundation.*.dll` binaries are gitignored. Contributors download `Foundation-v0.5.1.zip` from `StreamItAllGit/Foundation` Releases, extract `Foundation.*.dll` into `Dev\lib\`, and place **strictly the 3 vanilla runtime assets** (`foundation-tokens.css`, `foundation-terminal.css`, `foundation-terminal.js`) into `Dev\Mother.Server\wwwroot\vendor\foundation\` (never copy `.tsx`/`.ts` files into `wwwroot\`). See `.github/CONTRIBUTING.md` for full setup steps.
 - **Non-Destructive Settings v1 -> v2 Migration (`SettingsMigrationService.cs`):**
   1. Executes **before** `GranularSettingsManager.LoadOrSelfHeal` so existing v1 configurations are never overwritten by defaults.
   2. Relocates legacy `data\settings.json` atomically to `data\config\settings.json` (`schemaVersion: 2`) and renames the legacy file to `data\settings.json.migrated.bak` (moving unreadable files to `.corrupt.bak`).

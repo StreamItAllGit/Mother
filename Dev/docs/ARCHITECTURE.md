@@ -140,7 +140,7 @@ flowchart TD
 | Repo-Relative Path | Role & Responsibility |
 | :--- | :--- |
 | `active.state` | Canonical Tier A lifecycle state marker (`v0.3.0`, `productionSubpath: StreamItAll\Mother\Mother`). |
-| `README.md`, `FEATURES.md`, `ROADMAP.md`, `CHANGELOG.md`, `AGENTS.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md` | Public Root Quartet, context anchor, `MPL-2.0` license, security disclosure policy, and `Foundation v0.5.1` contributor setup guide. |
+| `README.md`, `CHANGELOG.md`, `LICENSE`, `Dev/AGENTS.md`, `Dev/docs/{FEATURES,ROADMAP}.md`, `.github/{SECURITY,CONTRIBUTING}.md` | Public root metadata, `MPL-2.0` license, context anchor, feature/roadmap docs, security disclosure policy, and `Foundation v0.5.1` contributor setup guide. |
 | `Dev/docs/plans/0.3.0.2026-11-19.md` | Locked `v0.3.0` implementation plan (`T0`–`T7`). |
 | `Dev/docs/reports/0.3.0.2026-11-19.-.stage2-sandbox-e2e-receipt.json` | Stage 2 4-drive sandbox E2E verification receipt & screenshot metadata. |
 

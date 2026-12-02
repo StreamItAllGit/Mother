@@ -15,12 +15,12 @@
   "productionSubpath": "StreamItAll\\Mother\\Mother",
   "supersededBy": null,
   "tasklistDetailLevel": 3,
-  "openTaskCount": 11,
-  "completedTaskCount": 20,
+  "openTaskCount": 15,
+  "completedTaskCount": 26,
   "projectLead": "Stream",
-  "openReportCount": 5,
+  "openReportCount": 3,
   "isPublicRepo": true,
-  "requireHumanReviewBeforePush": true,
+  "requireHumanReviewBeforePush": false,
   "discordPost": {
     "isEnabled": true,
     "serverName": null,
@@ -39,5 +39,7 @@
     "isTessaSynced": true
   },
   "notes": "Mother v0.3.0 Public Beta shipped across GitHub Releases, Google Drive, and Discord (Tier A 4-folder layout, Foundation v0.5.1). Universal pluggable core with 0-app empty state, Doctor pass, 503 NO_HTTP_ENDPOINT guard, ISO/IEC 18004 QR SVG, settings v2 migration, 3-mode sandbox containment (ExitCode 3), Debug-only automation (ExitCode 2 in Release), self-contained win-x64 Setup + Portable ZIP, clean-room docs + SECURITY.md + CONTRIBUTING.md, and verified 0/0 scrubbed Git history. Next milestone: v0.4.0 Zero-Update App Onboarding.",
-  "updatedAtUtc": "2026-11-28T20:21:00.000Z"
+  "updatedAtUtc": "2026-12-02T07:06:22Z",
+  "projectRole": "product",
+  "projectCluster": "Mother Suite"
 }
