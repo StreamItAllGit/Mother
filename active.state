@@ -15,21 +15,26 @@
   "productionSubpath": "StreamItAll\\Mother\\Mother",
   "supersededBy": null,
   "tasklistDetailLevel": 3,
-  "openTaskCount": 15,
-  "completedTaskCount": 26,
+  "openTaskCount": 13,
+  "completedTaskCount": 28,
   "projectLead": "Stream",
   "openReportCount": 3,
   "isPublicRepo": true,
   "requireHumanReviewBeforePush": false,
   "discordPost": {
     "isEnabled": true,
-    "serverName": null,
-    "guildId": null,
-    "channelName": null,
-    "channelId": null,
-    "deliveryMethod": "webhook",
+    "serverName": "Stream & Friends",
+    "guildId": "106436280111349760",
+    "channelName": "updates",
+    "channelId": "1571994990165368962",
     "secretEnvKey": "DISCORD_WEBHOOK_FOUNDATION",
-    "autoPostOnRelease": true
+    "releaseChannelName": "releases",
+    "releaseChannelId": "1571995051322646558",
+    "releaseSecretEnvKey": "DISCORD_WEBHOOK_STREAMDOESDEV_RELEASES",
+    "deliveryMethod": "webhook",
+    "autoPostOnCommit": true,
+    "autoPostOnRelease": true,
+    "postMode": "direct"
   },
   "gates": {
     "isGate0ScopePassed": true,
@@ -39,7 +44,8 @@
     "isTessaSynced": true
   },
   "notes": "Mother v0.3.0 Public Beta shipped across GitHub Releases, Google Drive, and Discord (Tier A 4-folder layout, Foundation v0.5.1). Universal pluggable core with 0-app empty state, Doctor pass, 503 NO_HTTP_ENDPOINT guard, ISO/IEC 18004 QR SVG, settings v2 migration, 3-mode sandbox containment (ExitCode 3), Debug-only automation (ExitCode 2 in Release), self-contained win-x64 Setup + Portable ZIP, clean-room docs + SECURITY.md + CONTRIBUTING.md, and verified 0/0 scrubbed Git history. Next milestone: v0.4.0 Zero-Update App Onboarding.",
-  "updatedAtUtc": "2026-12-02T07:06:22Z",
+  "updatedAtUtc": "2026-12-03T02:53:01Z",
   "projectRole": "product",
-  "projectCluster": "Mother Suite"
+  "projectCluster": "Mother Suite",
+  "projectStage": "build"
 }
