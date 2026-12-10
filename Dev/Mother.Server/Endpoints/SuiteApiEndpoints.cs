@@ -38,13 +38,14 @@ public static class SuiteApiEndpoints
             apps = runtime.Supervisor.GetSnapshots()
         }));
 
-        app.MapPost("/api/v1/suite/apps/reload", () =>
+        app.MapPost("/api/v1/suite/apps/reload", async (HttpContext ctx) =>
         {
-            var reloaded = runtime.Manifests.Reload();
-            runtime.Supervisor.SyncManifests(reloaded);
+            var diff = await runtime.ReloadManifestsAndSyncAsync("manual_reload", forceEmit: true, ctx.RequestAborted);
             return Results.Ok(new
             {
-                reloadedCount = reloaded.Count,
+                reloadedCount = diff.CurrentApps.Count,
+                addedAppIds = diff.AddedAppIds,
+                removedAppIds = diff.RemovedAppIds,
                 apps = runtime.Supervisor.GetSnapshots()
             });
         });
@@ -187,6 +188,9 @@ public static class SuiteApiEndpoints
 
         app.MapPost("/api/v1/suite/power/cancel-countdown", () => Results.Ok(runtime.Power.CancelCountdown()));
 
+        app.MapGet("/api/v1/suite/http-names", () =>
+            Results.Ok(runtime.HttpNameRouter.GetStatus(runtime.ResolveListenPort())));
+
         app.MapGet("/api/v1/suite/settings", () => Results.Ok(new
         {
             settings = runtime.Settings.GetCurrent(),
@@ -208,6 +212,7 @@ public static class SuiteApiEndpoints
             try
             {
                 var saved = runtime.Settings.ApplyAndSaveJson(rawPayload);
+                runtime.HttpNameRouter.SyncWithSettings(runtime.ResolveListenPort());
                 return Results.Ok(new
                 {
                     settings = saved,
@@ -236,6 +241,7 @@ public static class SuiteApiEndpoints
             try
             {
                 var restored = runtime.Settings.Rollback(body.SnapshotId);
+                runtime.HttpNameRouter.SyncWithSettings(runtime.ResolveListenPort());
                 return Results.Ok(new { settings = restored, snapshots = runtime.Settings.ListSnapshots() });
             }
             catch (FileNotFoundException ex)
@@ -258,7 +264,7 @@ public static class SuiteApiEndpoints
             name = "Mother",
             version = runtime.Version,
             sdkVersion = MotherBuildConstants.SdkVersion,
-            brandAccent = "#38bdf8",
+            brandAccent = runtime.Settings.GetCurrent().BrandAccent ?? "#38bdf8",
             port = runtime.ResolveListenPort(),
             isolatedMode = runtime.Paths.IsIsolatedOverride,
             capabilities = new[] { "fleet-supervisor", "cold-wake-proxy", "traffic-cop", "coexistence-arbitrator", "power-coordinator", "doctor" },

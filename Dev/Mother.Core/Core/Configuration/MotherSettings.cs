@@ -27,6 +27,12 @@ public sealed class MotherSettings
     [JsonPropertyName("shouldAllowTailscaleBind")]
     public bool ShouldAllowTailscaleBind { get; set; }
 
+    [JsonPropertyName("shouldEnableLocalHttpNames")]
+    public bool ShouldEnableLocalHttpNames { get; set; }
+
+    [JsonPropertyName("localHttpNamesPort")]
+    public int LocalHttpNamesPort { get; set; } = 80;
+
     [JsonPropertyName("idleTimeoutMinutes")]
     public int IdleTimeoutMinutes { get; set; } = 15;
 
@@ -54,6 +60,15 @@ public sealed class MotherSettings
     [JsonPropertyName("shouldSendDiscordWebhooks")]
     public bool ShouldSendDiscordWebhooks { get; set; }
 
+    [JsonPropertyName("discordWebhookUrl")]
+    public string? DiscordWebhookUrl { get; set; }
+
+    [JsonPropertyName("themeMode")]
+    public string ThemeMode { get; set; } = "dark";
+
+    [JsonPropertyName("brandAccent")]
+    public string? BrandAccent { get; set; }
+
     [JsonPropertyName("customManifestRoots")]
     public List<string> CustomManifestRoots { get; set; } = new();
 
@@ -70,6 +85,7 @@ public sealed class MotherSettings
     {
         SchemaVersion = SchemaVersion < 2 ? 2 : SchemaVersion;
         Port = Port is > 0 and <= 65535 ? Port : 5100;
+        LocalHttpNamesPort = LocalHttpNamesPort is > 0 and <= 65535 ? LocalHttpNamesPort : 80;
         BindHost = string.IsNullOrWhiteSpace(BindHost) ? "127.0.0.1" : BindHost.Trim();
         IdleTimeoutMinutes = Math.Clamp(IdleTimeoutMinutes, 1, 1440);
         HealthPollIntervalMs = Math.Clamp(HealthPollIntervalMs, 1000, 60000);
@@ -78,10 +94,30 @@ public sealed class MotherSettings
         PostRunPowerPolicy = PostRunPowerPolicy is "StayAwake" or "Sleep" or "Shutdown"
             ? PostRunPowerPolicy
             : "StayAwake";
+        DiscordWebhookUrl = string.IsNullOrWhiteSpace(DiscordWebhookUrl) ? null : DiscordWebhookUrl.Trim();
+        ThemeMode = (ThemeMode ?? "dark").Trim().ToLowerInvariant() switch
+        {
+            "light" => "light",
+            "system" => "system",
+            _ => "dark"
+        };
+        BrandAccent = NormalizeHexAccent(BrandAccent);
         CustomManifestRoots ??= new List<string>();
         TargetDrives ??= new List<string>();
         ResidencyOverrides ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         return this;
+    }
+
+    private static string? NormalizeHexAccent(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        string trimmed = value.Trim();
+        if (trimmed.Length == 7 && trimmed[0] == '#' &&
+            uint.TryParse(trimmed.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _))
+        {
+            return trimmed.ToLowerInvariant();
+        }
+        return null;
     }
 }
 

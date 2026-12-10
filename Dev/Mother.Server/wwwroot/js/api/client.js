@@ -58,6 +58,7 @@ export function subscribeSuiteEvents(handlers) {
 
   bind('heartbeat', handlers.onHeartbeat);
   bind('app_status', handlers.onAppStatus);
+  bind('fleet_changed', handlers.onFleetChanged);
   bind('lock_changed', handlers.onLockChanged);
   bind('conflict_changed', handlers.onConflictChanged);
   bind('power_countdown', handlers.onPowerCountdown);

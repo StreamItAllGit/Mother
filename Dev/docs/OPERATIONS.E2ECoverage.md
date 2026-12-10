@@ -1,16 +1,16 @@
 # Operations Coverage Ledger — Stage 2 E2E (`OPERATIONS.E2ECoverage.md`)
 
-> **Machine-Readable Ledger:** `Dev\docs\tests\e2e_coverage.json` (gitignored) | **Perf History:** `Dev\docs\tests\e2e_perf_history.json` (gitignored) | **Last E2E Seed:** `20261119` (`v0.3.0`)
+> **Machine-Readable Ledger:** `Dev\docs\tests\e2e_coverage.json` | **Perf History:** `Dev\docs\tests\e2e_perf_history.json` | **Last Run:** `2026-12-10` (`v0.4.0-alpha.1`)
 
-Tracks interactive UI routes, topbar/dialog controls, CLI/installer modes, and shipped `FEATURES.md` capabilities for **Mother**. Surfaces driven in [`0.3.0.2026-11-19.-.stage2-sandbox-e2e-receipt.json`](reports/0.3.0.2026-11-19.-.stage2-sandbox-e2e-receipt.json) are marked `VERIFIED` unless linked source files changed locally (`STALE_DIFF`).
+Tracks interactive UI routes, topbar/dialog controls, CLI/installer modes, and shipped `FEATURES.md` capabilities for **Mother**. Surfaces driven in [`0.4.0-alpha.1.2026-12-10.-.stage2-sandbox-e2e-receipt.json`](reports/archive/0.4.0-alpha.1.2026-12-10.-.stage2-sandbox-e2e-receipt.json) are marked `VERIFIED` unless linked source files change locally (`STALE_DIFF`).
 
 ---
 
 ## 1. Summary Counts
 
-| Total Inventoried | `VERIFIED` | `STALE_DIFF` | `UNTESTED` | `FAILED` | Last Random Seed | Overdue Perf Checks (`>= 3` runs / `> 14d`) |
+| Total Inventoried | `VERIFIED` | `STALE_DIFF` | `UNTESTED` | `FAILED` | Host Load Band | Overdue Perf Checks (`>= 3` runs / `> 14d`) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `16` | `4` | `3` | `9` | `0` | `20261119` | `0` *(first perf baseline pending next `/e2e-qa` run)* |
+| `16` | `7` | `0` | `9` | `0` | `LOW` | `0` |
 
 ---
 
@@ -18,10 +18,10 @@ Tracks interactive UI routes, topbar/dialog controls, CLI/installer modes, and s
 
 | `surfaceId` | Mode / Entrypoint | Linked Evidence / Files | Status | Last Verified |
 | :--- | :--- | :--- | :---: | :--- |
-| `installer.wizard_v2` | `InstallerWizardForm` (`Foundation.Automation` pointer + keyboard) | `Dev/Mother.Installer/{Program.cs,MotherInstallerRunner.cs,installer.manifest.json}` | `VERIFIED` | `v0.3.0` (`2026-11-19`) |
-| `installer.silent_lifecycle` | `Mother-Setup-v0.3.0-win-x64.exe` (`--silent`, `--verify`, `--uninstall --purge-data`) | `Dev/Mother.Installer/{Program.cs,MotherInstallerRunner.cs}` | `VERIFIED` | `v0.3.0` (`2026-11-19`) |
-| `cli.release_automation_fail_closed` | Release `ExitCode = 2` on `--automation-port` (`Mother.exe` & `Setup.exe`) | `Dev/Mother.App/Program.cs`, `Dev/Mother.Installer/Program.cs` | `VERIFIED` | `v0.3.0` (`2026-11-19`) |
-| `cli.diagnose` | `Mother.exe --diagnose` (`Fleet Doctor` JSON `"overall": "pass"`) | `Dev/Mother.Core/Features/Doctor/FleetDoctorService.cs`, `Dev/Mother.App/Program.cs` | `VERIFIED` | `v0.3.0` (`2026-11-19`) |
+| `installer.wizard_v2` | `InstallerWizardForm` (`Foundation.Automation` pointer + keyboard) | `Dev/Mother.Installer/{Program.cs,MotherInstallerRunner.cs,installer.manifest.json}` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
+| `installer.silent_lifecycle` | `Mother-Setup-v0.4.0-alpha.1-win-x64.exe` (`--silent`, `--verify`, `--uninstall --purge-data`) | `Dev/Mother.Installer/{Program.cs,MotherInstallerRunner.cs}` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
+| `cli.release_automation_fail_closed` | Release `ExitCode = 2` on `--automation-port` (`Mother.exe` & `Setup.exe`) | `Dev/Mother.App/Program.cs`, `Dev/Mother.Installer/Program.cs` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
+| `cli.diagnose` | `Mother.exe --diagnose` (`Fleet Doctor` JSON `"overall": "pass"`) | `Dev/Mother.Core/Features/Doctor/FleetDoctorService.cs`, `Dev/Mother.App/Program.cs` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
 | `mode.tray_and_browser_launch` | `--tray-only`, `--browser`, single-instance tray sentinel | `Dev/Mother.App/TrayHostContext.cs`, `Dev/Mother.Launcher/Program.cs` | `UNTESTED` | `—` |
 
 ---
@@ -30,9 +30,9 @@ Tracks interactive UI routes, topbar/dialog controls, CLI/installer modes, and s
 
 | `surfaceId` | Route / Tab | Selector / Flag | Status | Last Verified |
 | :--- | :--- | :--- | :---: | :--- |
-| `route.fleet_empty_state` | Fleet Overview (`0`-App Empty State) | `button[data-route="fleet"]`, `--window` | `STALE_DIFF` | `v0.3.0` (`2026-11-19`) |
-| `tab.sister_app_proxy` | Dynamic Sister App Tab (`echo-app`) | `#app-tab-strip`, `#sister-frame`, `--suite-tab echo-app` | `STALE_DIFF` | `v0.3.0` (`2026-11-19`) |
-| `route.settings_v2` | Suite Settings (`schemaVersion: 2`) | `button[data-route="settings"]`, `--suite-tab route:settings` | `STALE_DIFF` | `v0.3.0` (`2026-11-19`) |
+| `route.fleet_empty_state` | Fleet Overview (`0`-App Empty State) | `button[data-route="fleet"]`, `--window` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
+| `tab.sister_app_proxy` | Dynamic Sister App Tab (`echo-app` + live hot-drop probe) | `#app-tab-strip`, `#sister-frame`, `--suite-tab echo-app` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
+| `route.settings_v2` | Suite Settings (`schemaVersion: 2`) | `button[data-route="settings"]`, `--suite-tab route:settings` | `VERIFIED` | `v0.4.0-alpha.1` (`2026-12-10`) |
 | `route.traffic_cop` | Traffic Cop & Coexistence | `button[data-route="traffic-cop"]` | `UNTESTED` | `—` |
 | `route.doctor_power` | Doctor & Power | `button[data-route="doctor"]` | `UNTESTED` | `—` |
 | `mode.mobile_pwa_nav` | Mobile PWA Bottom Navigation (`<= 820px`) | `#mobile-bottom-nav`, `manifest.webmanifest`, `sw.js` | `UNTESTED` | `—` |
@@ -53,5 +53,4 @@ Tracks interactive UI routes, topbar/dialog controls, CLI/installer modes, and s
 
 ## 5. Next `/e2e-qa` Focus
 
-1. Re-verify the `3` `STALE_DIFF` routes (`route.fleet_empty_state`, `tab.sister_app_proxy`, `route.settings_v2`) once pending `Mother.Core` / `Mother.Server` edits are tested.
-2. Expand `Dev\tools\stage2_mother_e2e.py` to exercise the `9` `UNTESTED` interactive surfaces (`traffic-cop`, `doctor`, `omni-dialog`, `hotkey-dialog`, `terminal-host`, `qr-access`, `stop-all`, `mobile-bottom-nav`, `--tray-only`/`--browser`) and populate host-load-banded metrics in `Dev\docs\tests\e2e_perf_history.json`.
+1. In `v0.4.0-beta.1` / `v0.4.0-beta.2`, expand `Dev\tools\stage2_mother_e2e.py` to exercise the `+ Register App` drawer flow and the remaining `9` `UNTESTED` interactive surfaces (`traffic-cop`, `doctor`, `omni-dialog`, `hotkey-dialog`, `terminal-host`, `qr-access`, `stop-all`, `mobile-bottom-nav`, `--tray-only`/`--browser`).

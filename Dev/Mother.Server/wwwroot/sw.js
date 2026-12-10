@@ -3,7 +3,7 @@
 // @depends-on: CacheStorage API
 // @exports: ServiceWorker lifecycle handlers
 
-const CACHE_NAME = 'mother-shell-v0.3.0';
+const CACHE_NAME = 'mother-shell-v0.4.0-alpha.1';
 const SHELL_ASSETS = ['/', '/index.html', '/css/mother.css', '/css/mother-components.css', '/js/app.js'];
 
 self.addEventListener('install', (event) => {

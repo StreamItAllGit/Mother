@@ -17,6 +17,14 @@ using Mother.Core.Diagnostics;
 
 namespace Mother.Core.Features.Discovery;
 
+public sealed record ManifestReloadDiff(
+    IReadOnlyList<string> AddedAppIds,
+    IReadOnlyList<string> RemovedAppIds,
+    IReadOnlyList<string> UpdatedAppIds,
+    IReadOnlyList<SisterAppEntry> CurrentApps,
+    bool HasChanges
+);
+
 public sealed class ManifestRegistryService
 {
     private const string RegistryAppsSubKey = @"Software\StreamItAll\Mother\Apps";
@@ -57,7 +65,9 @@ public sealed class ManifestRegistryService
 
     public int GetEffectivePort(SisterAppEntry entry) => entry.InternalPort;
 
-    public IReadOnlyList<SisterAppEntry> Reload()
+    public IReadOnlyList<SisterAppEntry> Reload() => ReloadWithDiff(logWhenUnchanged: true).CurrentApps;
+
+    public ManifestReloadDiff ReloadWithDiff(bool logWhenUnchanged = false)
     {
         MotherSettings cfg = _settings.GetCurrent();
         var discovered = new Dictionary<string, SisterAppEntry>(StringComparer.OrdinalIgnoreCase);
@@ -85,18 +95,68 @@ public sealed class ManifestRegistryService
             }
         }
 
+        var added = new List<string>();
+        var removed = new List<string>();
+        var updated = new List<string>();
+
         lock (_sync)
         {
-            _apps.Clear();
             foreach (var kv in discovered)
             {
-                _apps[kv.Key] = kv.Value;
+                if (!_apps.TryGetValue(kv.Key, out SisterAppEntry? existing))
+                {
+                    added.Add(kv.Value.AppId);
+                }
+                else if (!string.Equals(BuildFingerprint(existing), BuildFingerprint(kv.Value), StringComparison.Ordinal))
+                {
+                    updated.Add(kv.Value.AppId);
+                }
+            }
+
+            foreach (var kv in _apps)
+            {
+                if (!discovered.ContainsKey(kv.Key))
+                {
+                    removed.Add(kv.Value.AppId);
+                }
+            }
+
+            if (added.Count > 0 || removed.Count > 0 || updated.Count > 0)
+            {
+                _apps.Clear();
+                foreach (var kv in discovered)
+                {
+                    _apps[kv.Key] = kv.Value;
+                }
             }
         }
 
-        _diag.Log("INFO", "mother", "Discovery", $"Manifest reload complete: {discovered.Count} sister apps registered.");
-        return GetAll();
+        bool hasChanges = added.Count > 0 || removed.Count > 0 || updated.Count > 0;
+        if (hasChanges || logWhenUnchanged)
+        {
+            _diag.Log("INFO", "mother", "Discovery", $"Manifest reload complete: {discovered.Count} sister apps registered.");
+        }
+
+        return new ManifestReloadDiff(
+            AddedAppIds: added.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+            RemovedAppIds: removed.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+            UpdatedAppIds: updated.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+            CurrentApps: GetAll(),
+            HasChanges: hasChanges);
     }
+
+    private static string BuildFingerprint(SisterAppEntry entry) =>
+        string.Join(
+            '|',
+            entry.AppId,
+            entry.Name,
+            entry.Version,
+            entry.InternalPort.ToString(),
+            entry.ResidencyMode,
+            entry.InstallDir,
+            entry.Executable,
+            entry.ManifestSourcePath,
+            entry.BrandAccent);
 
     public JsonDocument? ReadRawSuiteManifest()
     {

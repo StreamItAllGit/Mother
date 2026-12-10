@@ -9,7 +9,36 @@ import { closeDetailDrawer, initDrawerControls, openQrDrawer } from './component
 import { renderFleetView } from './views/fleet-view.js';
 import { renderTrafficCopView } from './views/traffic-cop-view.js';
 import { renderDoctorVaultsView } from './views/doctor-vaults-view.js';
-import { renderSettingsView, saveCurrentSettings } from './views/settings-view.js';
+import { isSettingsDirty, renderSettingsView, saveCurrentSettings } from './views/settings-view.js';
+
+const DEFAULT_MOTHER_ACCENT = '#38bdf8';
+
+function isValidHexColor(value) {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim());
+}
+
+export function applyThemeMode(mode) {
+  const norm = mode === 'light' || mode === 'system' ? mode : 'dark';
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const content = norm === 'system' ? 'light dark' : norm;
+  if (meta) meta.setAttribute('content', content);
+  try {
+    if (norm === 'system') localStorage.removeItem('mother-color-scheme');
+    else localStorage.setItem('mother-color-scheme', norm);
+  } catch (err) {
+    console.debug('Mother theme storage unavailable:', err);
+  }
+}
+
+export function applyActiveAccent(accentHex) {
+  const safe = isValidHexColor(accentHex) ? accentHex.trim() : DEFAULT_MOTHER_ACCENT;
+  document.documentElement.style.setProperty('--brand-accent', safe);
+}
+
+function getMotherAccent() {
+  const configured = appState.settingsBundle?.settings?.brandAccent;
+  return isValidHexColor(configured) ? configured.trim() : DEFAULT_MOTHER_ACCENT;
+}
 
 const appState = {
   route: 'fleet',
@@ -28,12 +57,14 @@ const appState = {
 let terminalApi = null;
 
 function getOuterTabs() {
+  const motherAccent = getMotherAccent();
   return [
-    { appId: 'mother', name: 'Mother', isOnline: true },
+    { appId: 'mother', name: 'Mother', isOnline: true, brandAccent: motherAccent },
     ...appState.apps.map((app) => ({
       appId: app.appId,
       name: app.name || app.appId,
       isOnline: Boolean(app.isOnline),
+      brandAccent: isValidHexColor(app.brandAccent) ? app.brandAccent : DEFAULT_MOTHER_ACCENT,
     })),
   ];
 }
@@ -48,6 +79,7 @@ function renderTabStrip() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `suite-tab ${appState.activeTabId === tab.appId ? 'is-active' : ''}`;
+    btn.style.setProperty('--tab-accent', tab.brandAccent);
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(appState.activeTabId === tab.appId));
     btn.innerHTML = `<span class="tab-dot ${tab.isOnline ? 'is-online' : ''}" aria-hidden="true"></span><span>${escapeHtml(tab.name)}</span>`;
@@ -67,11 +99,13 @@ function switchOuterTab(appId) {
   if (!viewContainer || !frameWrap || !frame || !titleEl) return;
 
   if (appId === 'mother') {
+    applyActiveAccent(getMotherAccent());
     frameWrap.hidden = true;
     viewContainer.hidden = false;
     renderActiveRoute();
   } else {
     const live = appState.apps.find((a) => a.appId === appId);
+    applyActiveAccent(live?.brandAccent);
     viewContainer.hidden = true;
     frameWrap.hidden = false;
     titleEl.textContent = `${live?.name || appId} (/app/${appId}/)`;
@@ -126,7 +160,7 @@ async function refreshAll() {
     });
 
     const ver = document.getElementById('suite-version');
-    if (ver) ver.textContent = `v${health.version || '0.3.0'}`;
+    if (ver) ver.textContent = `v${health.version || '0.4.0-alpha.1'}`;
     const modeChip = document.getElementById('chip-mode');
     if (modeChip) modeChip.textContent = health.isolatedMode ? 'ISOLATED' : 'PROD';
     const pwrChip = document.getElementById('chip-power');
@@ -143,8 +177,19 @@ async function refreshAll() {
       return;
     }
 
+    if (settingsBundle?.settings) {
+      applyThemeMode(settingsBundle.settings.themeMode);
+      if (appState.activeTabId === 'mother') {
+        applyActiveAccent(settingsBundle.settings.brandAccent);
+      }
+    }
+
     renderTabStrip();
-    if (appState.activeTabId === 'mother') renderActiveRoute();
+    if (appState.activeTabId === 'mother') {
+      if (!(appState.route === 'settings' && isSettingsDirty())) {
+        renderActiveRoute();
+      }
+    }
   } catch (err) {
     announceStatus(`Refresh failed: ${err.message}`);
   }
@@ -179,16 +224,43 @@ function initTooltips() {
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
 }
 
+function setSidebarCollapsed(collapsed) {
+  const rail = document.getElementById('sidebar-rail');
+  const btn = document.getElementById('btn-sidebar-toggle');
+  if (!rail) return;
+  rail.classList.toggle('is-collapsed', collapsed);
+  if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+  try {
+    localStorage.setItem('mother-sidebar-collapsed', String(collapsed));
+  } catch (err) {
+    console.debug('Mother sidebar storage unavailable:', err);
+  }
+}
+
 function toggleSidebar() {
   const rail = document.getElementById('sidebar-rail');
   if (!rail) return;
-  rail.classList.toggle('is-collapsed');
+  setSidebarCollapsed(!rail.classList.contains('is-collapsed'));
 }
 
 async function boot() {
   initDialogs();
   initDrawerControls();
   initTooltips();
+
+  try {
+    if (localStorage.getItem('mother-sidebar-collapsed') === 'true') {
+      setSidebarCollapsed(true);
+    }
+  } catch (err) {
+    console.debug('Mother sidebar storage unavailable:', err);
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'mother-color-scheme') {
+      applyThemeMode(e.newValue || 'system');
+    }
+  });
 
   document.querySelectorAll('[data-route]').forEach((btn) => {
     btn.addEventListener('click', () => setRoute(btn.dataset.route));
@@ -225,10 +297,18 @@ async function boot() {
   document.getElementById('btn-hotkeys')?.addEventListener('click', openHotkeyDialog);
 
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSidebar(); }
-    else if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-    else if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (appState.route === 'settings') saveCurrentSettings(refreshAll); }
-    else if (e.altKey && e.key >= '1' && e.key <= '9') {
+    if (e.ctrlKey && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      toggleSidebar();
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.ctrlKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (appState.route === 'settings') {
+        saveCurrentSettings(refreshAll);
+      }
+    } else if (e.altKey && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
       const target = getOuterTabs()[Number(e.key) - 1];
       if (target) switchOuterTab(target.appId);
@@ -255,6 +335,14 @@ async function boot() {
     onConnectionChange: (connected) => terminalApi?.setConnected(connected),
     onLogLine: (line) => { if (line) terminalApi?.appendLogs([line]); },
     onAppStatus: () => refreshAll(),
+    onFleetChanged: (evt) => {
+      if (evt?.addedAppIds?.length) {
+        announceStatus(`Discovered app(s): ${evt.addedAppIds.join(', ')}.`);
+      } else if (evt?.removedAppIds?.length) {
+        announceStatus(`Removed app(s): ${evt.removedAppIds.join(', ')}.`);
+      }
+      refreshAll();
+    },
     onLockChanged: () => refreshAll(),
     onConflictChanged: () => refreshAll(),
     onPowerCountdown: () => refreshAll(),

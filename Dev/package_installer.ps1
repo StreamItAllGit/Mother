@@ -10,6 +10,7 @@ param(
     [string]$ReleasesDir = "",
     [string]$LatestDir = "",
     [string]$CertificateThumbprint = "",
+    [switch]$SkipSigning,
     [switch]$TestAutomationBuild,
     [string]$OutputExePath = ""
 )
@@ -61,7 +62,10 @@ function Remove-DesktopJunkAndForbiddenStagingFiles {
     Get-ChildItem -LiteralPath $RootPath -Recurse -Force -File -ErrorAction SilentlyContinue |
         Where-Object {
             $_.Name -match '^(desktop\.ini.*|Thumbs\.db.*|ehthumbs\.db|\.DS_Store.*|\._.*)$' -or
-            $_.Extension -eq '.pdb'
+            $_.Extension -eq '.pdb' -or
+            $_.Name -in @('createdump', 'createdump.exe', 'mscordbi.dll') -or
+            $_.Name -like 'mscordaccore*.dll' -or
+            $_.Name -like 'Microsoft.DiaSymReader*.dll'
         } |
         Remove-Item -Force -ErrorAction SilentlyContinue
 
@@ -101,7 +105,7 @@ function Convert-ToSanitizedReleaseMarkdown {
     $txt = [regex]::Replace($txt, "\[([^\]]+)\]\($fileScheme[^)]+\)", '$1')
     $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$projWord$($sepPat)Personal$($sepPat)Mother[\\/]*", '')
     $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$projWord$sepPat$instWord[\\/]*", 'the Mother Releases bundle ')
-    $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$projWord$($sepPat)SharedLibs$sepPat", 'Foundation SDK ')
+    $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$projWord$($sepPat)_?SharedLibs$sepPat", 'Foundation SDK ')
     $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$projWord$sepPat", '')
     $txt = [regex]::Replace($txt, "(?i)$dDrivePrefix$progWord$sepPat(?:Mother[\\/]*)?", '%LOCALAPPDATA%\Programs\StreamItAll\Mother\Mother\')
     $txt = [regex]::Replace($txt, "(?i)$cDrivePrefix$usersWord$($sepPat)[^\\/\s)]+[\\/]*", '%USERPROFILE%\')
@@ -206,7 +210,7 @@ try {
         throw "Expected installer executable not found at '$BuiltExe'."
     }
 
-    $Cert = Select-StreamItAllCodeSigningCert -PreferredThumbprint $CertificateThumbprint
+    $Cert = if ($SkipSigning) { $null } else { Select-StreamItAllCodeSigningCert -PreferredThumbprint $CertificateThumbprint }
 
     if ($TestAutomationBuild) {
         $AutoParent = Split-Path -Parent $OutputExePath
@@ -219,8 +223,12 @@ try {
             Copy-Item -LiteralPath $FoundationUiSidecar -Destination (Join-Path $AutoParent "Foundation.UI.dll") -Force
         }
 
-        Write-Host "[3/4] Applying StreamItAll Authenticode signature to automation setup..." -ForegroundColor Cyan
-        Invoke-CodeSigning -TargetPath $OutputExePath -Cert $Cert
+        if (-not $SkipSigning) {
+            Write-Host "[3/4] Applying StreamItAll Authenticode signature to automation setup..." -ForegroundColor Cyan
+            Invoke-CodeSigning -TargetPath $OutputExePath -Cert $Cert
+        } else {
+            Write-Host "[3/4] Skipping local Authenticode signature (-SkipSigning)." -ForegroundColor Cyan
+        }
 
         $verAuto = (& $OutputExePath --version 2>&1 | Out-String).Trim()
         if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($verAuto)) {
@@ -242,8 +250,12 @@ try {
 
     Copy-Item -LiteralPath $BuiltExe -Destination $TargetExePath -Force
 
-    Write-Host "[3/4] Applying StreamItAll Authenticode signature & verifying..." -ForegroundColor Cyan
-    Invoke-CodeSigning -TargetPath $TargetExePath -Cert $Cert
+    if (-not $SkipSigning) {
+        Write-Host "[3/4] Applying StreamItAll Authenticode signature & verifying..." -ForegroundColor Cyan
+        Invoke-CodeSigning -TargetPath $TargetExePath -Cert $Cert
+    } else {
+        Write-Host "[3/4] Skipping local Authenticode signature (-SkipSigning) & verifying..." -ForegroundColor Cyan
+    }
 
     $verOut = (& $TargetExePath --version 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($verOut)) {
@@ -251,7 +263,14 @@ try {
     }
     Write-Host "Verified --version output: $verOut" -ForegroundColor Gray
 
-    Write-Host "[4/4] Assembling 7-file Releases\v$Version\, Portable ZIP, hardlinked Latest\, and .7z archives..." -ForegroundColor Cyan
+    Write-Host "[4/4] Assembling 7-file Releases\v$Version\ (docs\ + binaries), Portable ZIP, hardlinked Latest\, and .7z archives..." -ForegroundColor Cyan
+
+    $ReleasesDocsDir = Join-Path $ReleasesDir "docs"
+    New-Item -ItemType Directory -Path $ReleasesDocsDir -Force | Out-Null
+    foreach ($legacyDoc in @("README.md", "FEATURES.md", "CHANGELOG.md", "RELEASE_NOTES.md", "SHA256SUMS.txt")) {
+        $legacyPath = Join-Path $ReleasesDir $legacyDoc
+        if (Test-Path -LiteralPath $legacyPath) { Remove-Item -LiteralPath $legacyPath -Force }
+    }
 
     $UserGuidePath = Join-Path $DevRoot "docs\USER_GUIDE.md"
     $RawReadme = if (Test-Path -LiteralPath $UserGuidePath) {
@@ -263,14 +282,18 @@ try {
     else {
         "# Mother v$Version`n"
     }
-    Write-Utf8NoBomText -Path (Join-Path $ReleasesDir "README.md") -Content (Convert-ToSanitizedReleaseMarkdown -RawText $RawReadme -Kind "README" -Version $Version)
+    Write-Utf8NoBomText -Path (Join-Path $ReleasesDocsDir "README.md") -Content (Convert-ToSanitizedReleaseMarkdown -RawText $RawReadme -Kind "README" -Version $Version)
 
     foreach ($docName in @("CHANGELOG.md", "FEATURES.md")) {
-        $docSrc = Join-Path $OuterContainer $docName
-        if (Test-Path -LiteralPath $docSrc) {
+        $docCandidates = @(
+            (Join-Path $OuterContainer $docName),
+            (Join-Path $DevRoot "docs\$docName")
+        )
+        $docSrc = $docCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($null -ne $docSrc) {
             $kind = if ($docName -eq "FEATURES.md") { "FEATURES" } else { "CHANGELOG" }
             $rawDoc = Get-Content -LiteralPath $docSrc -Raw -Encoding UTF8
-            Write-Utf8NoBomText -Path (Join-Path $ReleasesDir $docName) -Content (Convert-ToSanitizedReleaseMarkdown -RawText $rawDoc -Kind $kind -Version $Version)
+            Write-Utf8NoBomText -Path (Join-Path $ReleasesDocsDir $docName) -Content (Convert-ToSanitizedReleaseMarkdown -RawText $rawDoc -Kind $kind -Version $Version)
         }
     }
 
@@ -278,22 +301,22 @@ try {
         "# Mother v$Version Release Notes",
         "",
         "## Highlights",
-        "- Foundation v0.5.1 SDK alignment with zero-dependency ISO/IEC 18004 QR code suite (`QrCodeEncoder`), `StandardInstallerHost`, and `installer.manifest.json` v2",
-        "- Universal pluggable core removing all hardcoded sister-app defaults, returning doctor `pass` at 0 apps, and guarding `port <= 0` proxy targets",
-        "- Non-destructive `data\config\settings.json` v2 migration (`SettingsMigrationService`) and Standard 18 schema alignment",
-        "- Self-contained `win-x64` runtime (`Mother.App`), NativeAOT/trimmed `Mother.exe` launcher, 4-drive Stage 2 containment (`ExitCode = 3`), and portable + 4-pillar Setup bundle",
+        "- Live manifest auto-discovery (`ManifestWatcherService` + `30s` fallback scan + SSE `fleet_changed` push + graceful worker drain)",
+        "- Per-run isolated Stage 2 4-Drive Sandbox E2E verification (`hostDiffCount == 0`) and clean static scanner hygiene",
+        "- Persisted theme mode (`dark`/`light`/`system`), custom `#rrggbb` accent, HTTPS Discord webhooks, and opt-in local HTTP name routing",
+        "- Self-contained `win-x64` runtime (`Mother.App`), NativeAOT `Mother.exe` launcher, and portable + 4-pillar Setup bundle",
         "",
         "## Verification",
         "- Single-EXE 4-pillar Windows installer (`Mother-Setup-v$Version-win-x64.exe`) + `Mother-v$Version-win-x64-Portable.zip` with zero-PII Clean Release Root"
     )
-    Write-Utf8NoBomText -Path (Join-Path $ReleasesDir "RELEASE_NOTES.md") -Content (($ReleaseNotesLines -join "`n") + "`n")
+    Write-Utf8NoBomText -Path (Join-Path $ReleasesDocsDir "RELEASE_NOTES.md") -Content (($ReleaseNotesLines -join "`n") + "`n")
 
     $PortableStageDir = Join-Path $WorkRoot "portable_stage"
     if (Test-Path -LiteralPath $PortableStageDir) { Remove-Item -LiteralPath $PortableStageDir -Recurse -Force }
     New-Item -ItemType Directory -Path $PortableStageDir -Force | Out-Null
     Copy-Item (Join-Path $StagingBundleDir "*") $PortableStageDir -Recurse -Force
     foreach ($relDoc in @("README.md", "FEATURES.md", "CHANGELOG.md", "RELEASE_NOTES.md")) {
-        $docFull = Join-Path $ReleasesDir $relDoc
+        $docFull = Join-Path $ReleasesDocsDir $relDoc
         if (Test-Path -LiteralPath $docFull) {
             Copy-Item -LiteralPath $docFull -Destination (Join-Path $PortableStageDir $relDoc) -Force
         }
@@ -316,18 +339,19 @@ try {
         $portableArchive.Dispose()
     }
 
-    $SumTargets = @(Get-ChildItem -LiteralPath $ReleasesDir -File |
+    $SumTargets = @(Get-ChildItem -LiteralPath $ReleasesDir -Recurse -File |
         Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
-        Sort-Object { $_.Name.ToLowerInvariant() })
+        Sort-Object { $_.FullName.ToLowerInvariant() })
 
     $HashLines = @()
     foreach ($sumFile in $SumTargets) {
         $hash = (Get-FileHash -LiteralPath $sumFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-        $HashLines += "$hash  $($sumFile.Name)"
+        $relName = $sumFile.FullName.Substring($ReleasesDir.Length).TrimStart('\', '/').Replace('\', '/')
+        $HashLines += "$hash  $relName"
     }
-    Write-Utf8NoBomText -Path (Join-Path $ReleasesDir "SHA256SUMS.txt") -Content (($HashLines -join "`n") + "`n")
+    Write-Utf8NoBomText -Path (Join-Path $ReleasesDocsDir "SHA256SUMS.txt") -Content (($HashLines -join "`n") + "`n")
 
-    $StagedFiles = @(Get-ChildItem -LiteralPath $ReleasesDir -File)
+    $StagedFiles = @(Get-ChildItem -LiteralPath $ReleasesDir -Recurse -File)
     if ($StagedFiles.Count -ne 7) {
         throw "Release bundle violation: expected strictly 7 files in '$ReleasesDir', found $($StagedFiles.Count)."
     }
@@ -336,9 +360,15 @@ try {
         Remove-Item -LiteralPath $LatestDir -Recurse -Force
     }
     New-Item -ItemType Directory -Path $LatestDir -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $LatestDir "docs") -Force | Out-Null
 
     foreach ($fileItem in $StagedFiles) {
-        $latestDest = Join-Path $LatestDir $fileItem.Name
+        $relPath = $fileItem.FullName.Substring($ReleasesDir.Length).TrimStart('\', '/')
+        $latestDest = Join-Path $LatestDir $relPath
+        $latestParent = Split-Path -Parent $latestDest
+        if (-not (Test-Path -LiteralPath $latestParent)) {
+            New-Item -ItemType Directory -Path $latestParent -Force | Out-Null
+        }
         try {
             New-Item -ItemType HardLink -Path $latestDest -Value $fileItem.FullName | Out-Null
         }

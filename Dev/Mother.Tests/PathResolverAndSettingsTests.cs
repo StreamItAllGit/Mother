@@ -96,7 +96,7 @@ public sealed class PathResolverAndSettingsTests
         using var runtime = scope.CreateRuntime();
 
         var payload = runtime.Settings.Export(runtime.Version);
-        Assert.Equal("0.3.0", payload.Version);
+        Assert.Equal(runtime.Version, payload.Version);
         Assert.Equal(2, payload.Settings.SchemaVersion);
         Assert.False(string.IsNullOrWhiteSpace(payload.ExportedAtUtc));
     }

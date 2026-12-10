@@ -219,7 +219,7 @@ internal static class MotherInstallerIntegration
         }
 
         string effectiveProfile = string.IsNullOrWhiteSpace(profileId) ? "full" : profileId.Trim();
-        string effectiveVersion = string.IsNullOrWhiteSpace(version) ? "0.3.0" : version.Trim();
+        string effectiveVersion = string.IsNullOrWhiteSpace(version) ? "0.4.0-alpha.1" : version.Trim();
 
         ctx.Registry.SetValues(
             PlatformRegistryHive.CurrentUser,

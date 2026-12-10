@@ -50,6 +50,25 @@ public sealed class FleetPowerCoordinator
         _inhibitor = inhibitor;
         _diag = diag;
         _policy = _settings.GetCurrent().PostRunPowerPolicy;
+        _settings.SettingsChanged += OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged(MotherSettings updated)
+    {
+        string norm = updated.PostRunPowerPolicy is "Sleep" or "Shutdown" ? updated.PostRunPowerPolicy : "StayAwake";
+        lock (_sync)
+        {
+            if (_policy == norm) return;
+            _policy = norm;
+            _sawBusySincePolicyArmed = _fleetBusy;
+            if (norm == "StayAwake")
+            {
+                _countdownActive = false;
+                _countdownStartedUtc = null;
+                _secondsRemaining = 0;
+                _idleEnteredUtc = null;
+            }
+        }
     }
 
     public PowerStatusDto SetPolicy(string policy)

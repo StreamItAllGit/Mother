@@ -4,6 +4,8 @@
   "port": 5100,
   "bindHost": "127.0.0.1",
   "shouldAllowTailscaleBind": false,
+  "shouldEnableLocalHttpNames": false,
+  "localHttpNamesPort": 80,
   "idleTimeoutMinutes": 15,
   "healthPollIntervalMs": 5000,
   "shouldInhibitSleepDuringActiveLock": true,

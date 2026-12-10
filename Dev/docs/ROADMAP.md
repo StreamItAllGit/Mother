@@ -25,11 +25,20 @@ flowchart LR
 
 Allow operators and third-party developers to register, validate, inspect, and unregister any compliant application dynamically at runtime without modifying `Mother`.
 
-- [ ] **Dynamic Registration API & CLI:** Add CLI `--register-app`, `--unregister-app`, and `--validate-manifest`, plus REST `POST /api/v1/suite/apps/register` and `DELETE /api/v1/suite/apps/{appId}` storing managed entries in `data/manifests/<appId>.json` using canonical target path keys (`targetInstallDir`/`productionSubpath`) rather than legacy aliases.
-- [ ] **Security & Process Containment Guards:** Add `ManifestValidator` (strict `appId` slug regex, `installDir` path containment, shell/UNC/traversal/`internalPort == motherPort`/command-metacharacter rejection), `LoopbackCsrfGuardMiddleware` (`Host`/`Origin` enforcement on mutating `/api/v1/*` routes), and graceful child process shutdown on unregister/reload so zero orphan workers remain.
-- [ ] **Dynamic Pluggable UI & Onboarding Guide:** Build the `+ Register App` drawer, dynamic `Alt+1..9` tab switching enhancements, validated `?tab=` routing, custom icon/accent rendering, and `Dev/docs/INTERFACES.ThirdPartyApps.md` using neutral examples (`demo-worker`, `media-tool`).
-- [ ] **Live Manifest Auto-Discovery & Audit Hygiene:** Add debounced `FileSystemWatcher` + periodic fallback reload in `MotherRuntime` with SSE fleet-change notifications so newly installed sister apps appear without restart, isolate `stage2_mother_e2e.py` to per-run clean sandbox roots, and resolve static-scanner `ERR-001` empty `catch {}` blocks in `app.js`.
-- [ ] **Verification Gate:** Security negative unit tests (traversal, shell injection, CSRF origin rejection, orphan cleanup) and Stage 2 4-Drive Sandbox E2E registering two custom sandbox apps, rejecting a malformed manifest cleanly, and persisting registration across restarts with inspected screenshots.
+| Sub-Milestone | Scope | Status |
+| :--- | :--- | :--- |
+| **`v0.4.0-alpha.1`** | Open reports sweep (`mo-239vrg0`, live manifest auto-discovery + SSE push + worker drain, per-run isolated Stage 2 sandbox, empty-`catch` cleanup) | `Completed (2026-12-09)` |
+| **`v0.4.0-alpha.2`** | `ManifestValidator`, `WorkerLaunchCommandBuilder` hardening, `LoopbackCsrfGuardMiddleware` | `Planned` |
+| **`v0.4.0-alpha.3`** | Dynamic registration CLI (`--register-app`, `--unregister-app`, `--validate-manifest`) & REST endpoints (`POST /register`, `DELETE /{appId}`) | `Planned` |
+| **`v0.4.0-beta.1`** | `+ Register App` hybrid drawer, custom tab icon/accent UX, `?tab=` validation, `INTERFACES.ThirdPartyApps.md`, Stage 2 onboarding E2E | `Planned` |
+| **`v0.4.0-beta.2`** | Release candidate soak, full E2E coverage sweep, signed packaging, clean-room/static audits | `Planned` |
+| **`v0.4.0`** | Authorized release cut across GitHub, ReleaseHub R2, and Discord | `Planned` |
+
+- [ ] **Dynamic Registration API & CLI (`v0.4.0-alpha.3`):** Add CLI `--register-app`, `--unregister-app`, and `--validate-manifest`, plus REST `POST /api/v1/suite/apps/register` and `DELETE /api/v1/suite/apps/{appId}` storing managed entries in `data/manifests/<appId>.json` using canonical target path keys (`targetInstallDir`/`productionSubpath`) rather than legacy aliases.
+- [ ] **Security & Process Containment Guards (`v0.4.0-alpha.2`):** Add `ManifestValidator` (strict `appId` slug regex, `installDir` path containment, shell/UNC/traversal/`internalPort == motherPort`/command-metacharacter rejection), `LoopbackCsrfGuardMiddleware` (`Host`/`Origin` enforcement on mutating `/api/v1/*` routes), and graceful child process shutdown on unregister/reload so zero orphan workers remain.
+- [ ] **Dynamic Pluggable UI & Onboarding Guide (`v0.4.0-beta.1`):** Build the `+ Register App` drawer, dynamic `Alt+1..9` tab switching enhancements, validated `?tab=` routing, custom icon/accent rendering, and `Dev/docs/INTERFACES.ThirdPartyApps.md` using neutral examples (`demo-worker`, `media-tool`).
+- [x] **Live Manifest Auto-Discovery & Audit Hygiene (`v0.4.0-alpha.1`):** Add debounced `FileSystemWatcher` + periodic fallback reload in `MotherRuntime` with SSE fleet-change notifications so newly installed sister apps appear without restart, isolate `stage2_mother_e2e.py` to per-run clean sandbox roots, and resolve static-scanner `ERR-001` empty `catch {}` blocks in `app.js`.
+- [ ] **Verification Gate (`v0.4.0-beta.2`):** Security negative unit tests (traversal, shell injection, CSRF origin rejection, orphan cleanup) and Stage 2 4-Drive Sandbox E2E registering two custom sandbox apps, rejecting a malformed manifest cleanly, and persisting registration across restarts with inspected screenshots.
 
 ---
 

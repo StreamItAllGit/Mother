@@ -66,6 +66,7 @@ Dev/lib/sdk-manifest.json
 *.sqlite3
 Dev/data/
 Dev/logs/
+Dev/concepts/
 .env
 .env.*
 !.env.example

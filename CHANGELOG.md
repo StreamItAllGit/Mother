@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning (`MAJOR.MINOR.PATCH`)](https://
 
 ## [Unreleased]
 
+## [0.4.0-alpha.1] - 2026-12-09
+### Added
+- **Live Manifest Auto-Discovery & SSE Push**:
+  - Added debounced (`500ms`) `ManifestWatcherService` monitoring `data/manifests/` and `ProgramsRoot`, diff-aware `ManifestRegistryService.ReloadWithDiff`, serialized `MotherRuntime.ReloadManifestsAndSyncAsync` with a `30s` fallback scan, and SSE `fleet_changed` notifications so newly installed sister apps appear live in the Fleet Overview and outer tab strip without manual reload or restart.
+- **Theme Mode, Brand Accent, Discord Webhooks & Local HTTP Names (`*.localhost`)**:
+  - Persisted `themeMode` (`dark`/`light`/`system`), validated `#rrggbb` `brandAccent`, HTTPS `discordWebhookUrl` dispatch (suppressed in isolated/sandbox/dry-run modes), live `SettingsChanged` power policy sync, `/favicon.ico` + `/assets/logo.png` serving, and opt-in `LocalHttpNameRouterService` (`scripts/http_name_router.py`).
+- **Stage 2 Sandbox Isolation & E2E Coverage**:
+  - Updated `stage2_mother_e2e.py` to allocate 4 free drive letters and an isolated per-run `H:\Sandbox\runs\Mother_Stage2_<id>` workspace with guaranteed `finally` `subst` teardown, dynamic version reading, and live hot-drop discovery verification.
 
 ### Changed
-- **Workspace Hygiene (`/clean` -- 2026-11-20)**: purged 29.92 MB of disposable caches.
+- **Workspace Hygiene (`/clean`)**:
+  - Purged 29.92 MB (`2026-11-20`) and 2.71 MB (`2026-12-06`) of disposable caches and ignored local `Dev/concepts/` PDFs in `.gitignore`.
+
+### Fixed
+- **Orphan Worker Drain & Static Scanner Cleanup**:
+  - Updated `ProcessSupervisor.SyncManifestsAsync` to gracefully stop removed workers before dropping them from tracking, replaced empty `catch {}` blocks in `app.js` and `index.html` plus bare catch blocks in `LocalHttpNameRouterService.cs`, fixed `doctor-vaults-view.js` in `e2e_coverage.json`, and archived all 3 open diagnostic/audit reports.
+
 ## [0.3.0] - 2026-11-19
 ### Added
 - **Universal 0-App Empty State & Non-HTTP Proxy Guard**:

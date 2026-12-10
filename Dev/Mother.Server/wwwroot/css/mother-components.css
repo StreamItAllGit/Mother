@@ -25,9 +25,9 @@
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.16);
+  background: light-dark(rgba(220, 38, 38, 0.12), rgba(239, 68, 68, 0.16));
   border-color: var(--status-fail);
-  color: #fecaca;
+  color: light-dark(#991b1b, #fecaca);
 }
 
 .table-toolbar {
@@ -89,10 +89,34 @@
   letter-spacing: 0.04em;
 }
 
-.badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-.badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-.badge-fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-.badge-info { background: var(--accent-soft); color: var(--brand-accent); }
+.badge-ok { background: light-dark(rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.18)); color: light-dark(#047857, #6ee7b7); }
+.badge-warn { background: light-dark(rgba(217, 119, 6, 0.14), rgba(245, 158, 11, 0.18)); color: light-dark(#b45309, #fcd34d); }
+.badge-fail { background: light-dark(rgba(220, 38, 38, 0.14), rgba(239, 68, 68, 0.18)); color: light-dark(#b91c1c, #fca5a5); }
+.badge-info { background: var(--accent-soft); color: light-dark(color-mix(in oklab, var(--brand-accent), black 35%), var(--brand-accent)); }
+
+.app-accent-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-right: 6px;
+  border: 1px solid var(--border-strong);
+}
+
+.accent-preset-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.accent-preset-btn[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
 
 .mother-input {
   width: 100%;

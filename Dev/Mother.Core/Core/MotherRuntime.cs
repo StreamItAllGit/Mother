@@ -41,8 +41,11 @@ public sealed record SuiteHealthDto(
 
 public sealed class MotherRuntime : IDisposable
 {
+    private static readonly TimeSpan PeriodicManifestScanInterval = TimeSpan.FromSeconds(30);
+
     private readonly DateTime _startedUtc = DateTime.UtcNow;
     private readonly CancellationTokenSource _bgCts = new();
+    private readonly SemaphoreSlim _reloadGate = new(1, 1);
     private Task? _bgTask;
     private bool _disposed;
 
@@ -53,6 +56,7 @@ public sealed class MotherRuntime : IDisposable
     public MotherDiagnostics Diagnostics { get; }
     public SupervisorIpc Ipc { get; }
     public ManifestRegistryService Manifests { get; }
+    public ManifestWatcherService ManifestWatcher { get; }
     public ProcessSupervisor Supervisor { get; }
     public ColdWakeCoordinator ColdWake { get; }
     public FleetScheduleEvaluator Scheduler { get; }
@@ -65,8 +69,10 @@ public sealed class MotherRuntime : IDisposable
     public FleetPowerCoordinator Power { get; }
     public NotificationDispatcher Notifications { get; }
     public FleetDoctorService Doctor { get; }
+    public LocalHttpNameRouterService HttpNameRouter { get; }
 
     public event Action<CoexistenceStatusDto>? ConflictsUpdated;
+    public event Action<FleetChangedEventDto>? FleetChanged;
 
     public MotherRuntime(IReadOnlyList<string>? args = null, string? baseDirectoryOverride = null, bool skipIpcMutex = false)
     {
@@ -78,6 +84,7 @@ public sealed class MotherRuntime : IDisposable
         Db = new MotherDb(Paths);
         Ipc = skipIpcMutex ? null! : new SupervisorIpc(Paths);
         Manifests = new ManifestRegistryService(Paths, Settings, Diagnostics);
+        ManifestWatcher = new ManifestWatcherService(Paths, Diagnostics, reason => _ = TriggerBackgroundReloadAsync(reason));
         Supervisor = new ProcessSupervisor(Paths, Settings, Diagnostics);
         Supervisor.SyncManifests(Manifests.GetAll());
         ColdWake = new ColdWakeCoordinator(Supervisor, Diagnostics);
@@ -89,8 +96,9 @@ public sealed class MotherRuntime : IDisposable
         Vaults = new SecretVaultInspector(Paths);
         SleepInhibitor = new PowerSleepInhibitor(Paths, Diagnostics);
         Power = new FleetPowerCoordinator(Paths, Settings, SleepInhibitor, Diagnostics);
-        Notifications = new NotificationDispatcher(Paths, Db, Diagnostics);
+        Notifications = new NotificationDispatcher(Paths, Db, Diagnostics, Settings);
         Doctor = new FleetDoctorService(Paths, Db, Diagnostics, Version);
+        HttpNameRouter = new LocalHttpNameRouterService(Paths, Settings, Manifests, Diagnostics);
     }
 
     public int ResolveListenPort() =>
@@ -118,7 +126,65 @@ public sealed class MotherRuntime : IDisposable
     {
         if (_bgTask is not null) return;
         Ipc?.StartCommandListener();
+        HttpNameRouter.SyncWithSettings(ResolveListenPort());
+        ManifestWatcher.Start();
         _bgTask = Task.Run(() => BackgroundLoopAsync(_bgCts.Token), _bgCts.Token);
+    }
+
+    public async Task<ManifestReloadDiff> ReloadManifestsAndSyncAsync(
+        string reason,
+        bool forceEmit = false,
+        CancellationToken ct = default)
+    {
+        if (_disposed)
+        {
+            var current = Manifests.GetAll();
+            return new ManifestReloadDiff(Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>(), current, false);
+        }
+
+        await _reloadGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            ManifestReloadDiff diff = Manifests.ReloadWithDiff(logWhenUnchanged: forceEmit);
+            if (diff.HasChanges || forceEmit)
+            {
+                await Supervisor.SyncManifestsAsync(diff.CurrentApps, ct).ConfigureAwait(false);
+                HttpNameRouter.WriteRoutesManifest(ResolveListenPort());
+                FleetChanged?.Invoke(new FleetChangedEventDto(
+                    Reason: reason,
+                    RegisteredCount: diff.CurrentApps.Count,
+                    AddedAppIds: diff.AddedAppIds,
+                    RemovedAppIds: diff.RemovedAppIds,
+                    UpdatedAppIds: diff.UpdatedAppIds,
+                    DetectedAtUtc: DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")));
+            }
+            return diff;
+        }
+        finally
+        {
+            _reloadGate.Release();
+        }
+    }
+
+    private async Task TriggerBackgroundReloadAsync(string reason)
+    {
+        if (_disposed || _bgCts.IsCancellationRequested) return;
+        try
+        {
+            await ReloadManifestsAndSyncAsync(reason, forceEmit: false, _bgCts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected cancellation during shutdown.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Expected race when runtime is disposing.
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Diagnostics.Log("WARN", "mother", "Discovery", $"Live manifest reload error ({reason}): {ex.Message}");
+        }
     }
 
     public DoctorReportDto RunDoctor()
@@ -133,12 +199,19 @@ public sealed class MotherRuntime : IDisposable
         using var hb = new CancellationTokenSource();
         var heartbeat = Diagnostics.CreateHeartbeat("FleetSupervision");
         long tick = 0;
+        DateTime lastManifestScanUtc = DateTime.UtcNow;
 
         while (!ct.IsCancellationRequested)
         {
             try
             {
                 tick++;
+                if ((DateTime.UtcNow - lastManifestScanUtc) >= PeriodicManifestScanInterval)
+                {
+                    lastManifestScanUtc = DateTime.UtcNow;
+                    await ReloadManifestsAndSyncAsync("periodic_scan", forceEmit: false, ct).ConfigureAwait(false);
+                }
+
                 var manifests = Manifests.GetAll();
                 await Poller.PollOnceAsync(manifests, ct).ConfigureAwait(false);
                 var apps = Supervisor.GetSnapshots();
@@ -174,6 +247,7 @@ public sealed class MotherRuntime : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        ManifestWatcher.Dispose();
         _bgCts.Cancel();
         try
         {
@@ -213,7 +287,9 @@ public sealed class MotherRuntime : IDisposable
             }
         }
         Supervisor.Dispose();
+        HttpNameRouter.Dispose();
         SleepInhibitor.Dispose();
         Ipc?.Dispose();
+        _reloadGate.Dispose();
     }
 }

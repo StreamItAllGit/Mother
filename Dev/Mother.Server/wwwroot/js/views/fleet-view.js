@@ -75,7 +75,7 @@ export function renderFleetView(container, state, refreshAll) {
     defaultSortKey: 'name',
     exportPrefix: 'mother-fleet-apps',
     columns: [
-      { key: 'name', label: 'Application', render: (r) => `<strong>${escapeHtml(r.name)}</strong><div class="kpi-label">${escapeHtml(r.appId)}</div>` },
+      { key: 'name', label: 'Application', render: (r) => `<span class="app-accent-swatch" style="background:${escapeHtml(r.brandAccent || '#38bdf8')}" aria-hidden="true"></span><strong>${escapeHtml(r.name)}</strong><div class="kpi-label">${escapeHtml(r.appId)}</div>` },
       { key: 'state', label: 'State', render: (r) => `<span class="${r.isOnline ? 'badge-ok' : 'badge-info'}">${escapeHtml(String(r.state || '').toUpperCase())}</span>` },
       { key: 'residency', label: 'Residency', render: (r) => `<span class="badge-info">${escapeHtml(String(r.residency || '').toUpperCase())}</span>` },
       { key: 'effectivePort', label: 'Port', numeric: true, render: (r) => (r.effectivePort > 0 ? escapeHtml(r.effectivePort) : '—') },

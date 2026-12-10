@@ -140,7 +140,7 @@ public sealed class V030PublicBetaTests
             Assert.Empty(emptyRuntime.Manifests.GetAll());
             var doctor = emptyRuntime.RunDoctor();
             Assert.Equal("pass", doctor.Overall);
-            Assert.Equal("0.3.0", doctor.SuiteVersion);
+            Assert.Equal(emptyRuntime.Version, doctor.SuiteVersion);
         }
 
         WebApplication app = MotherWebHost.BuildWebApplication(runtime);
@@ -240,6 +240,48 @@ public sealed class V030PublicBetaTests
         Assert.Equal(3, SandboxEnvironmentSeam.ContainmentExitCode);
         Assert.Equal(2, Mother.App.Program.Main(new[] { "--automation-port", "51999", "--automation-token", "rel-test" }));
         Assert.Equal(2, Mother.Installer.Program.Main(new[] { "--automation-port", "51999", "--automation-token", "rel-test" }));
+    }
+
+    [Fact]
+    public async Task BugFixes_Assets_SettingsPersistence_DiscordWebhook_And_Theme_Work()
+    {
+        using var scope = new TempWorkspaceScope();
+        int port = GetFreeTcpPort();
+        using var runtime = new MotherRuntime(
+            new[] { "--data-dir", scope.DataDir, "--log-dir", scope.LogDir, "--port", port.ToString(), "--dry-run" },
+            skipIpcMutex: true);
+
+        // 1. SettingsChanged propagates PostRunPowerPolicy to FleetPowerCoordinator
+        var updated = runtime.Settings.GetCurrent();
+        updated.PostRunPowerPolicy = "Sleep";
+        updated.ShouldSendDiscordWebhooks = true;
+        updated.DiscordWebhookUrl = "https://discord.com/api/webhooks/123456/abcdef";
+        updated.ThemeMode = "light";
+        updated.BrandAccent = "#10B981";
+        runtime.Settings.Save(updated);
+
+        Assert.Equal("Sleep", runtime.Power.GetStatus(false).Policy);
+        var reloaded = runtime.Settings.GetCurrent();
+        Assert.Equal("https://discord.com/api/webhooks/123456/abcdef", reloaded.DiscordWebhookUrl);
+        Assert.Equal("light", reloaded.ThemeMode);
+        Assert.Equal("#10b981", reloaded.BrandAccent);
+
+        // 2. NotificationDispatcher handles Discord webhook cleanly in dry-run/isolated mode
+        var notif = await runtime.Notifications.DispatchAsync("mother", "test-hook", "Webhook Test", "Dry-run check");
+        Assert.Equal("simulated", notif.Status);
+
+        // 3. WebHost serves /favicon.ico and /assets/logo.png
+        await using var host = MotherWebHost.BuildWebApplication(runtime);
+        await host.StartAsync();
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}") };
+
+        using var icoResp = await http.GetAsync("/favicon.ico");
+        Assert.Equal(HttpStatusCode.OK, icoResp.StatusCode);
+        Assert.True((await icoResp.Content.ReadAsByteArrayAsync()).Length > 0);
+
+        using var logoResp = await http.GetAsync("/assets/logo.png");
+        Assert.Equal(HttpStatusCode.OK, logoResp.StatusCode);
+        Assert.Equal("image/png", logoResp.Content.Headers.ContentType?.MediaType);
     }
 
     private static int GetFreeTcpPort()

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "app_id": "mother",
   "display_name": "Mother",
-  "version": "0.3.0",
+  "version": "0.4.0-alpha.1",
   "sdk_version": "0.5.1",
   "port": 5100,
   "brand_accent": "#38bdf8",

@@ -52,13 +52,22 @@ public sealed class ProcessSupervisor : IDisposable
         _diag = diag;
     }
 
-    public void SyncManifests(IEnumerable<SisterAppEntry> manifests)
+    public void SyncManifests(IEnumerable<SisterAppEntry> manifests) =>
+        SyncManifestsAsync(manifests).GetAwaiter().GetResult();
+
+    public async Task SyncManifestsAsync(IEnumerable<SisterAppEntry> manifests, CancellationToken ct = default)
     {
         var list = manifests.ToList();
         var ids = new HashSet<string>(list.Select(m => m.AppId), StringComparer.OrdinalIgnoreCase);
         foreach (string existing in _children.Keys.ToList())
         {
-            if (!ids.Contains(existing)) _children.TryRemove(existing, out _);
+            if (ids.Contains(existing)) continue;
+            if (_children.TryGetValue(existing, out ManagedChild? removedChild) &&
+                removedChild.Process is { HasExited: false })
+            {
+                await StopAppAsync(existing, 3000, ct).ConfigureAwait(false);
+            }
+            _children.TryRemove(existing, out _);
         }
 
         foreach (SisterAppEntry m in list)

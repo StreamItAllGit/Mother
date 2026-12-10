@@ -201,3 +201,12 @@ public sealed record SecretKeyMetadataDto(
     [property: JsonPropertyName("vaultSizeBytes")] long VaultSizeBytes,
     [property: JsonPropertyName("lastModifiedUtc")] string LastModifiedUtc
 );
+
+public sealed record FleetChangedEventDto(
+    [property: JsonPropertyName("reason")] string Reason,
+    [property: JsonPropertyName("registeredCount")] int RegisteredCount,
+    [property: JsonPropertyName("addedAppIds")] IReadOnlyList<string> AddedAppIds,
+    [property: JsonPropertyName("removedAppIds")] IReadOnlyList<string> RemovedAppIds,
+    [property: JsonPropertyName("updatedAppIds")] IReadOnlyList<string> UpdatedAppIds,
+    [property: JsonPropertyName("detectedAtUtc")] string DetectedAtUtc
+);

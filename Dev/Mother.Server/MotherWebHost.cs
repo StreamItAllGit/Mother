@@ -68,7 +68,28 @@ public static class MotherWebHost
             app.UseStaticFiles(new StaticFileOptions { FileProvider = provider });
         }
 
-        app.MapGet("/favicon.ico", () => Results.NoContent());
+        string? assetsDir = ResolveAssetsDir(runtime);
+        if (assetsDir is not null)
+        {
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(assetsDir),
+                RequestPath = "/assets"
+            });
+        }
+
+        app.MapGet("/favicon.ico", () =>
+        {
+            if (assetsDir is not null)
+            {
+                string ico = Path.Combine(assetsDir, "app_icon.ico");
+                if (File.Exists(ico))
+                {
+                    return Results.File(ico, "image/x-icon");
+                }
+            }
+            return Results.NoContent();
+        });
 
         app.MapGet("/manifest.webmanifest", () =>
         {
@@ -144,6 +165,26 @@ public static class MotherWebHost
         foreach (string dir in candidates)
         {
             if (Directory.Exists(dir) && File.Exists(Path.Combine(dir, "index.html")))
+            {
+                return dir;
+            }
+        }
+        return null;
+    }
+
+    private static string? ResolveAssetsDir(MotherRuntime runtime)
+    {
+        string[] candidates =
+        {
+            Path.Combine(AppContext.BaseDirectory, "Assets"),
+            Path.Combine(runtime.Paths.BaseDirectory, "Assets"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Assets")),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Assets"))
+        };
+
+        foreach (string dir in candidates)
+        {
+            if (Directory.Exists(dir) && (File.Exists(Path.Combine(dir, "logo.png")) || File.Exists(Path.Combine(dir, "app_icon.ico"))))
             {
                 return dir;
             }

@@ -8,9 +8,14 @@
   "description": "Single shared suite daemon, Cold-Wake proxy, Resource Traffic Cop, and fleet watchdog.",
   "icons": [
     {
-      "src": "/api/v1/suite/qr.svg",
+      "src": "/assets/logo.png",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
     }
   ]
 }

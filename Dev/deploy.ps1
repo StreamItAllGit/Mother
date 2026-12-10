@@ -59,7 +59,7 @@ if (-not $NeedsSdkSync -and (Test-Path -LiteralPath $SdkManifestPath)) {
 
 $SdkSyncCandidates = @(
     (Join-Path $ProjectsRoot "Personal\Foundation\Dev\tools\sync_foundation_sdk.py"),
-    (Join-Path $ProjectsRoot "SharedLibs\Foundation\v$SdkVersion\tools\sync_foundation_sdk.py")
+    (Join-Path $ProjectsRoot "_SharedLibs\Foundation\v$SdkVersion\tools\sync_foundation_sdk.py")
 )
 $SdkSync = $SdkSyncCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 
@@ -79,7 +79,7 @@ $RequiredWebAssets = @("foundation-tokens.css", "foundation-terminal.css", "foun
 $VendorDir = Join-Path $DevRoot "Mother.Server\wwwroot\vendor\foundation"
 $WebAssetsSource = @(
     (Join-Path $DevRoot "lib\WebAssets"),
-    (Join-Path $ProjectsRoot "SharedLibs\Foundation\v$SdkVersion\WebAssets")
+    (Join-Path $ProjectsRoot "_SharedLibs\Foundation\v$SdkVersion\WebAssets")
 ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 
 if ($null -ne $WebAssetsSource) {
@@ -217,7 +217,7 @@ try {
 
     $ScriptsSrc = Join-Path $DevRoot "scripts"
     if (Test-Path -LiteralPath $ScriptsSrc) {
-        Get-ChildItem -LiteralPath $ScriptsSrc -Filter "*.bat" -File | ForEach-Object {
+        Get-ChildItem -LiteralPath $ScriptsSrc -File | Where-Object { $_.Extension -in '.bat', '.py', '.pyw' } | ForEach-Object {
             Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $StageScriptsDir $_.Name) -Force
         }
         $IntSrc = Join-Path $ScriptsSrc "interactive"
@@ -228,9 +228,15 @@ try {
         }
     }
 
-    # Remove any accidental .pdb sidecars or nested OS junk from staged output (PS 5.1 safe)
+    # Remove any accidental .pdb sidecars, unstripped runtime diagnostic tools, or nested OS junk from staged output (PS 5.1 safe)
     Get-ChildItem -LiteralPath $StageDir -Recurse -Force -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Extension -eq '.pdb' -or $_.Name -match '^(desktop\.ini.*|Thumbs\.db.*|ehthumbs\.db|\.DS_Store.*|\._.*)$' } |
+        Where-Object {
+            $_.Extension -eq '.pdb' -or
+            $_.Name -match '^(desktop\.ini.*|Thumbs\.db.*|ehthumbs\.db|\.DS_Store.*|\._.*)$' -or
+            $_.Name -in @('createdump', 'createdump.exe', 'mscordbi.dll') -or
+            $_.Name -like 'mscordaccore*.dll' -or
+            $_.Name -like 'Microsoft.DiaSymReader*.dll'
+        } |
         Remove-Item -Force -ErrorAction SilentlyContinue
 
     Write-Host "[3/3] Staging Clean Release Root -> $OutputDir" -ForegroundColor Yellow

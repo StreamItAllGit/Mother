@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('mother-color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (err) {
+      console.debug('Mother theme storage unavailable:', err);
+    }
+  </script>
   <title>Mother — Personal Suite Supervisor</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui' font-size='38' font-weight='800' fill='%2338bdf8'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/vendor/foundation/foundation-tokens.css" />
   <link rel="stylesheet" href="/vendor/foundation/foundation-terminal.css" />
@@ -15,12 +27,12 @@
   <div class="app-shell mother-shell" id="mother-shell">
     <aside class="sidebar-nav-rail" id="sidebar-rail" aria-label="Mother Primary Navigation">
       <div class="sidebar-brand">
-        <span class="brand-glyph" aria-hidden="true">M</span>
+        <img src="/assets/logo.png" alt="Mother logo" class="brand-logo" width="32" height="32" />
         <div class="brand-copy">
           <strong class="truncate-single">Mother</strong>
-          <span class="brand-version tabular-nums" id="suite-version">v0.3.0</span>
+          <span class="brand-version tabular-nums" id="suite-version">v0.4.0-alpha.1</span>
         </div>
-        <button type="button" id="btn-sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar (Ctrl+B)" data-tooltip-title="Sidebar" data-tooltip-body="Collapse or expand navigation (Ctrl+B)">☰</button>
+        <button type="button" id="btn-sidebar-toggle" class="icon-btn sidebar-toggle-btn" aria-expanded="true" aria-label="Toggle sidebar (Ctrl+B)" data-tooltip-title="Sidebar" data-tooltip-body="Collapse or expand navigation (Ctrl+B)">☰</button>
       </div>
 
       <nav class="sidebar-nav-list" id="sidebar-nav" aria-label="Suite Sections">

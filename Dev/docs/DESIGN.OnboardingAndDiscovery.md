@@ -76,9 +76,9 @@ Before exposing runtime app registration, every candidate manifest and mutating 
 
 ---
 
-## 6. Open Questions & Acceptance Criteria
+## 6. Locked Decisions & Acceptance Criteria
 
-- `[OPEN: Exact custom icon format/size limits for third-party tabs (SVG vs PNG data URI vs local relative asset) (Target: v0.4.0)]`
+- **Tab Icon Policy (`Q-01`, Locked `2026-12-09`):** Allow either a short Unicode glyph (`<= 4` grapheme clusters) or a local relative `.png`/`.svg` asset inside `targetInstallDir` (`<= 64 KB`), served through `/api/v1/suite/apps/{appId}/icon` with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff` (remote `http(s)://` URLs and oversized data URIs rejected).
 
 ### Acceptance Criteria
 - [ ] Path traversal, UNC executables, `cmd.exe`/`powershell.exe`, command-metacharacter injection, `internalPort == motherPort`, and cross-origin `POST`/`DELETE` requests fail closed (`400` / `403` / `ExitCode 2`).

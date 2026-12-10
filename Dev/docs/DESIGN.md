@@ -75,7 +75,7 @@ All design chapters sit flat in `Dev\docs\` for fast lookup across subsystems:
 
 | ID | Target Horizon | Question / Trade-Off | Impacted Spoke | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `Q-01` | `v0.4.0` | `[OPEN: Exact custom icon format/size limits for third-party tabs (SVG vs PNG data URI vs local relative asset) (Target: v0.4.0)]` | [DESIGN.OnboardingAndDiscovery.md](DESIGN.OnboardingAndDiscovery.md) | Open |
+| `Q-01` | `v0.4.0` | Custom third-party tab icons allow either a short Unicode glyph (`<= 4` grapheme clusters) or a local relative `.png`/`.svg` inside `targetInstallDir` (`<= 64 KB`), served via sandboxed `/api/v1/suite/apps/{appId}/icon` (remote URLs & oversized data URIs rejected). | [DESIGN.OnboardingAndDiscovery.md](DESIGN.OnboardingAndDiscovery.md) | Resolved (`2026-12-09`) |
 | `Q-02` | `v0.5.0` | `[OPEN: Multi-drive .hklock polling interval vs FileSystemWatcher overhead on removable drives that spin down when idle (Target: v0.5.0)]` | [DESIGN.CoexistenceAndSupervision.md](DESIGN.CoexistenceAndSupervision.md) | Open |
 | `Q-03` | `v1.1.0` | `[OPEN: Peer-to-peer LAN/Tailscale node discovery protocol (manual peer list + QR vs mDNS/Tailscale API) (Target: v1.1.0)]` | [DESIGN.UpdatesAndResilience.md](DESIGN.UpdatesAndResilience.md) | Parked post-`1.0` |
 

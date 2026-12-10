@@ -109,9 +109,8 @@ public static class TerminalCommandDispatcher
 
             case "reload":
             {
-                var apps = runtime.Manifests.Reload();
-                runtime.Supervisor.SyncManifests(apps);
-                return new TerminalDispatchResult(true, $"Reloaded {apps.Count} sister manifest(s).");
+                var diff = await runtime.ReloadManifestsAndSyncAsync("terminal_reload", forceEmit: true, ct).ConfigureAwait(false);
+                return new TerminalDispatchResult(true, $"Reloaded {diff.CurrentApps.Count} sister manifest(s).");
             }
 
             case "wake":

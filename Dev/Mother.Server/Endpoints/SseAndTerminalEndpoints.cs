@@ -38,6 +38,7 @@ public static class SseAndTerminalEndpoints
             });
 
             void OnAppChanged(SisterAppRuntimeDto dto) => channel.Writer.TryWrite(new("app_status", dto));
+            void OnFleetChanged(FleetChangedEventDto evt) => channel.Writer.TryWrite(new("fleet_changed", evt));
             void OnLocksChanged(IReadOnlyList<HkLockSnapshotDto> locks) => channel.Writer.TryWrite(new("lock_changed", new { locks }));
             void OnPowerTick(PowerStatusDto power) => channel.Writer.TryWrite(new("power_countdown", power));
             void OnConflictUpdate(CoexistenceStatusDto coex) => channel.Writer.TryWrite(new("conflict_changed", coex));
@@ -45,6 +46,7 @@ public static class SseAndTerminalEndpoints
             void OnAlert(Mother.Core.Persistence.NotificationHistoryRecord rec) => channel.Writer.TryWrite(new("alert_raised", rec));
 
             runtime.Supervisor.AppStateChanged += OnAppChanged;
+            runtime.FleetChanged += OnFleetChanged;
             runtime.TrafficCop.LocksChanged += OnLocksChanged;
             runtime.Power.CountdownTicked += OnPowerTick;
             runtime.ConflictsUpdated += OnConflictUpdate;
@@ -101,6 +103,7 @@ public static class SseAndTerminalEndpoints
             finally
             {
                 runtime.Supervisor.AppStateChanged -= OnAppChanged;
+                runtime.FleetChanged -= OnFleetChanged;
                 runtime.TrafficCop.LocksChanged -= OnLocksChanged;
                 runtime.Power.CountdownTicked -= OnPowerTick;
                 runtime.ConflictsUpdated -= OnConflictUpdate;
