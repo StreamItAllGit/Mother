@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "manifestType": "installer-manifest",
   "appId": "mother",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0-alpha.2",
   "updatedAtUtc": "2026-12-09T20:10:00.000Z",
   "displayName": "Mother",
   "publisher": "StreamItAll",

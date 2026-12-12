@@ -160,7 +160,7 @@ async function refreshAll() {
     });
 
     const ver = document.getElementById('suite-version');
-    if (ver) ver.textContent = `v${health.version || '0.4.0-alpha.1'}`;
+    if (ver) ver.textContent = `v${health.version || '0.4.0-alpha.2'}`;
     const modeChip = document.getElementById('chip-mode');
     if (modeChip) modeChip.textContent = health.isolatedMode ? 'ISOLATED' : 'PROD';
     const pwrChip = document.getElementById('chip-power');

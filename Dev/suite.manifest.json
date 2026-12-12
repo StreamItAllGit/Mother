@@ -9,7 +9,7 @@
   "appId": "mother",
   "name": "Mother",
   "shortName": "Mother",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0-alpha.2",
   "spdxLicense": "MPL-2.0",
   "installProfile": "full",
   "suiteInstallDir": "%LOCALAPPDATA%\\Programs\\StreamItAll\\Mother",

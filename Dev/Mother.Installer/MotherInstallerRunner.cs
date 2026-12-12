@@ -71,7 +71,7 @@ internal static class MotherInstallerRunner
         ProductName: "Mother",
         DisplayName: "Mother",
         Publisher: "StreamItAll",
-        Version: string.IsNullOrWhiteSpace(version) ? "0.4.0-alpha.1" : version.Trim(),
+        Version: string.IsNullOrWhiteSpace(version) ? "0.4.0-alpha.2" : version.Trim(),
         MainExecutableRelativePath: "Mother.exe",
         Subtitle: "Clean Release Root (Mother.exe + app\\, scripts\\, data\\)",
         EmbeddedPayloadResourceName: EmbeddedPayloadName,
@@ -128,7 +128,7 @@ internal static class MotherInstallerRunner
         {
             AppId = "mother",
             DisplayName = "Mother",
-            Version = string.IsNullOrWhiteSpace(version) ? "0.4.0-alpha.1" : version.Trim(),
+            Version = string.IsNullOrWhiteSpace(version) ? "0.4.0-alpha.2" : version.Trim(),
             Subtitle = "Clean Release Root (Mother.exe + app\\, scripts\\, data\\)",
             BrandAccentHex = "#38BDF8",
             DefaultInstallDir = defaultInstallDir,

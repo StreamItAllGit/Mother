@@ -1,9 +1,10 @@
 // @module: Mother.Core.Features.Discovery.ManifestRegistryService
-// @purpose: Discovers v1/v2 sister-app manifests by strict precedence (TryAdd), applies settings residency overrides, and enforces Stage 2 containment.
-// @depends-on: System, System.Collections.Generic, System.IO, System.Linq, System.Security, System.Text, System.Text.Json, Foundation.Core, Mother.Core.Configuration, Mother.Core.Contracts, Mother.Core.Diagnostics
+// @purpose: Discovers v1/v2 sister-app manifests by strict precedence (TryAdd), rejects unsafe entries via ManifestValidator, applies settings residency overrides, and enforces Stage 2 containment.
+// @depends-on: System, System.Collections.Concurrent, System.Collections.Generic, System.IO, System.Linq, System.Security, System.Text, System.Text.Json, Foundation.Core, Mother.Core.Configuration, Mother.Core.Contracts, Mother.Core.Diagnostics
 // @exports: ManifestRegistryService
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -34,6 +35,7 @@ public sealed class ManifestRegistryService
     private readonly SettingsStore _settings;
     private readonly MotherDiagnostics _diag;
     private readonly Dictionary<string, SisterAppEntry> _apps = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, byte> _rejectionLog = new(StringComparer.OrdinalIgnoreCase);
 
     public ManifestRegistryService(PathResolver paths, SettingsStore settings, MotherDiagnostics diag)
     {
@@ -70,6 +72,7 @@ public sealed class ManifestRegistryService
     public ManifestReloadDiff ReloadWithDiff(bool logWhenUnchanged = false)
     {
         MotherSettings cfg = _settings.GetCurrent();
+        int motherPort = _paths.Options.PortOverride ?? cfg.Port;
         var discovered = new Dictionary<string, SisterAppEntry>(StringComparer.OrdinalIgnoreCase);
 
         foreach (string file in EnumerateCandidateManifestFiles(cfg))
@@ -79,6 +82,17 @@ public sealed class ManifestRegistryService
                 string raw = File.ReadAllText(file, Encoding.UTF8);
                 SisterAppEntry? parsed = ManifestParser.Parse(file, raw);
                 if (parsed is null) continue;
+
+                ManifestValidationResult verdict = ManifestValidator.Validate(parsed, motherPort);
+                if (!verdict.IsValid)
+                {
+                    // Log each distinct rejection once so the 30s fallback scan does not flood the log.
+                    if (_rejectionLog.TryAdd($"{file}|{verdict.Summary}", 0))
+                    {
+                        _diag.Log("WARN", "mother", "Discovery", $"Rejected manifest '{file}': {verdict.Summary}");
+                    }
+                    continue;
+                }
 
                 if (cfg.ResidencyOverrides.TryGetValue(parsed.AppId, out string? overrideMode) &&
                     overrideMode is "warm" or "cold" or "disabled")

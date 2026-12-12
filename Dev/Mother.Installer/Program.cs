@@ -18,7 +18,7 @@ namespace Mother.Installer;
 
 public static class Program
 {
-    private const string FallbackVersion = "0.4.0-alpha.1";
+    private const string FallbackVersion = "0.4.0-alpha.2";
     private static readonly ConcurrentDictionary<string, Assembly> LoadedFoundationAssemblies = new(StringComparer.OrdinalIgnoreCase);
 
     static Program()

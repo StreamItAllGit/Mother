@@ -84,6 +84,8 @@ public sealed class V040LiveDiscoveryTests
         using var scope = new TempWorkspaceScope();
         string appDir = Path.Combine(scope.ProgramsDir, "sleep-worker");
         Directory.CreateDirectory(appDir);
+        // Shell interpreters are blocked by ManifestValidator; use an allowlisted runtime with a contained script.
+        File.WriteAllText(Path.Combine(appDir, "sleep_worker.py"), "import time\ntime.sleep(30)\n");
 
         string manifestPath = Path.Combine(scope.DataDir, "manifests", "sleep-worker.json");
         Directory.CreateDirectory(Path.GetDirectoryName(manifestPath)!);
@@ -97,7 +99,7 @@ public sealed class V040LiveDiscoveryTests
               "name": "Sleep Worker",
               "installDir": {{JsonSerializer.Serialize(appDir)}},
               "commands": {
-                "startDaemon": "powershell -NoProfile -Command \"Start-Sleep -Seconds 30\""
+                "startDaemon": "python sleep_worker.py"
               },
               "internalPort": {{workerPort}},
               "residencyMode": "cold"

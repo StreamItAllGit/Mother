@@ -17,6 +17,10 @@ This reference manual documents the authentication and transport boundaries, the
    - `Mother` serves the Suite PWA manifest (`/manifest.webmanifest`, `scope: "/"`) and proxies per-app scoped PWAs (`/app/<app-id>/manifest.webmanifest`, `scope: "/app/<app-id>/"`), paired via deterministic ISO/IEC 18004 SVG QR codes (`Foundation.Core.QrCodeEncoder.RenderSvg`).
 4. **Debug/TestAutomation Loopback Boundary (`MotherAutomationHost`):**
    - Optional Win32/WebView2 test automation (`Foundation.Automation`) compiles **only** in `Debug` or `-p:MotherTestAutomation=true`, binds strictly to `127.0.0.1` with constant-time Bearer token auth and `Host`/`Origin` validation (`401`/`403`), and is completely absent in plain Release builds (`ExitCode = 2`).
+5. **Loopback CSRF Guard (`LoopbackCsrfGuardMiddleware`, `v0.4.0-alpha.2`):**
+   - `POST`/`PUT`/`PATCH`/`DELETE` requests return `403 CSRF_ORIGIN_REJECTED` when `Origin` is not a trusted local host (loopback/Tailscale IPs, `localhost`, `*.localhost`, `*.ts.net`, single-label names) or when `Sec-Fetch-Site: cross-site` arrives without `Origin`. Requests without browser headers (CLI, tray) are unaffected.
+6. **Manifest Validation (`ManifestValidator`, `v0.4.0-alpha.2`):**
+   - Manifests are rejected at discovery (logged once as `WARN Discovery`) and re-checked before launch when: `appId` is not a lowercase slug (`^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$`); `internalPort` is `1–1023` or equals Mother's port (`0` = no HTTP endpoint is allowed); `executable`/start-command paths resolve outside `installDir`; the target is a shell interpreter or script type (`.ps1`, `.vbs`, `.hta`, …); a bare start command is not `python`/`python3`/`py`/`node`/`dotnet` followed by a contained script; or any path/argument contains shell metacharacters. Legacy `.bat`/`.cmd` workers run via `System32\cmd.exe /d /c` with stricter batch rules. `workerArgs` support `{port}` and `{motherPort}` placeholders.
 
 ---
 

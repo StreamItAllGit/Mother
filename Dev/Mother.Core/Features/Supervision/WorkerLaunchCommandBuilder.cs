@@ -1,6 +1,6 @@
 // @module: Mother.Core.Features.Supervision.WorkerLaunchCommandBuilder
-// @purpose: Resolves supervised child executables, WorkerArgs/commands.startDaemon arguments, isolated/sandbox-contained WorkingDirectory, and Mother gateway env vars.
-// @depends-on: System, System.Collections.Generic, System.Diagnostics, System.IO, System.Linq, System.Text, Foundation.Core, Mother.Core.Configuration, Mother.Core.Contracts
+// @purpose: Resolves supervised child executables, WorkerArgs/commands.startDaemon arguments ({port} placeholders), isolated/sandbox-contained WorkingDirectory, and Mother gateway env vars after ManifestValidator launch checks.
+// @depends-on: System, System.Collections.Generic, System.Diagnostics, System.IO, System.Linq, System.Text, Foundation.Core, Mother.Core.Configuration, Mother.Core.Contracts, Mother.Core.Features.Discovery
 // @exports: WorkerLaunchCommandBuilder
 
 using System;
@@ -12,6 +12,7 @@ using System.Text;
 using Foundation.Core;
 using Mother.Core.Configuration;
 using Mother.Core.Contracts;
+using Mother.Core.Features.Discovery;
 
 namespace Mother.Core.Features.Supervision;
 
@@ -27,6 +28,14 @@ public static class WorkerLaunchCommandBuilder
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(paths);
+
+        IReadOnlyList<string> launchErrors = ManifestValidator.ValidateLaunch(manifest);
+        if (launchErrors.Count > 0)
+        {
+            resolvedExecutable = string.Empty;
+            unavailableReason = "Launch blocked by manifest validation: " + string.Join("; ", launchErrors);
+            return null;
+        }
 
         var argList = new List<string>();
         resolvedExecutable = ResolveExecutableAndArgs(manifest, paths, argList);
@@ -54,15 +63,17 @@ public static class WorkerLaunchCommandBuilder
 
         string fileName = resolvedExecutable;
         var finalArgs = new List<string>();
-        if (resolvedExecutable.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
-            resolvedExecutable.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
+        if (ManifestValidator.IsBatchFile(resolvedExecutable))
         {
-            fileName = "cmd.exe";
+            // Legacy batch workers: absolute System32 cmd.exe (no PATH/cwd hijack) and /d to skip AutoRun.
+            // ManifestValidator already rejected every cmd.exe metacharacter in the path and arguments.
+            fileName = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            finalArgs.Add("/d");
             finalArgs.Add("/c");
             finalArgs.Add(resolvedExecutable);
         }
 
-        finalArgs.AddRange(argList);
+        finalArgs.AddRange(argList.Select(a => ExpandPlaceholders(a, effectivePort, motherPort)));
 
         AppendFlagIfMissing(finalArgs, "--managed-by-mother");
         AppendFlagWithValueIfMissing(finalArgs, "--bind", "127.0.0.1");
@@ -213,6 +224,11 @@ public static class WorkerLaunchCommandBuilder
         }
         return tokens;
     }
+
+    /// <summary>Expands manifest argument placeholders (<c>{port}</c>, <c>{motherPort}</c>) to live values.</summary>
+    public static string ExpandPlaceholders(string arg, int effectivePort, int motherPort) =>
+        arg.Replace("{port}", effectivePort.ToString(), StringComparison.OrdinalIgnoreCase)
+           .Replace("{motherPort}", motherPort.ToString(), StringComparison.OrdinalIgnoreCase);
 
     private static void AppendFlagIfMissing(List<string> args, string flag)
     {

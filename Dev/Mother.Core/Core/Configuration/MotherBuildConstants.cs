@@ -7,6 +7,6 @@ namespace Mother.Core.Configuration;
 
 public static class MotherBuildConstants
 {
-    public const string AppVersionFallback = "0.4.0-alpha.1";
+    public const string AppVersionFallback = "0.4.0-alpha.2";
     public const string SdkVersion = "0.5.1";
 }

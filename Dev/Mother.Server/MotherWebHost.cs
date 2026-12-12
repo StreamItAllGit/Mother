@@ -1,6 +1,6 @@
 // @module: Mother.Server.MotherWebHost
-// @purpose: Configures Kestrel HTTP host, Tailscale CIDR allowlist filter, static wwwroot assets, PWA files, and all Mother endpoints.
-// @depends-on: System, System.IO, System.Net, Microsoft.AspNetCore.Builder, Microsoft.AspNetCore.Hosting, Microsoft.AspNetCore.Http, Microsoft.Extensions.FileProviders, Mother.Core, Mother.Server.Endpoints
+// @purpose: Configures Kestrel HTTP host, Tailscale CIDR allowlist filter, loopback CSRF guard, static wwwroot assets, PWA files, and all Mother endpoints.
+// @depends-on: System, System.IO, System.Net, Microsoft.AspNetCore.Builder, Microsoft.AspNetCore.Hosting, Microsoft.AspNetCore.Http, Microsoft.Extensions.FileProviders, Mother.Core, Mother.Server.Endpoints, Mother.Server.Middleware
 // @exports: MotherWebHost
 
 using System;
@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
 using Mother.Core;
 using Mother.Server.Endpoints;
+using Mother.Server.Middleware;
 
 namespace Mother.Server;
 
@@ -59,6 +60,8 @@ public static class MotherWebHost
                 await next();
             });
         }
+
+        app.UseLoopbackCsrfGuard();
 
         string? wwwroot = ResolveWwwRoot(runtime);
         if (wwwroot is not null)

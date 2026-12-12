@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning (`MAJOR.MINOR.PATCH`)](https://
 
 ## [Unreleased]
 
+## [0.4.0-alpha.2] - 2026-12-12
+### Added
+- **Manifest Validator (fail-closed)**:
+  - New `ManifestValidator` rejects unsafe sister-app manifests during discovery and again right before launch: `appId` must be a lowercase slug, `internalPort` must be `0` (no HTTP) or `1024`–`65535` and never Mother's own port, executables and scripts must resolve inside `installDir`, shell interpreters (`cmd`, `powershell`, `pwsh`, `bash`, `wscript`, `mshta`, …) and script types (`.ps1`, `.vbs`, `.hta`, …) are blocked, bare start commands are limited to `python`/`python3`/`py`/`node`/`dotnet` with a contained script, and shell metacharacters are refused. Rejections are logged once per manifest instead of every 30-second scan.
+- **Loopback CSRF Guard**:
+  - New `LoopbackCsrfGuardMiddleware` returns `403 CSRF_ORIGIN_REJECTED` for `POST`/`PUT`/`PATCH`/`DELETE` requests whose `Origin` is not a trusted local host (loopback, `localhost`, `*.localhost`, Tailscale IPs, `*.ts.net`, single-label names) or that a browser marks `Sec-Fetch-Site: cross-site`. This blocks other web pages and DNS-rebinding sites from changing Mother settings or waking/stopping apps. CLI and tray clients that send no `Origin` are unaffected.
+
+### Changed
+- **Legacy batch workers hardened**: `.bat`/`.cmd` workers still launch (Greenroom depends on one) but now run through the absolute `System32\cmd.exe` with `/d` (skips AutoRun) and stricter argument rules (no quotes, parentheses, `!`, `%`, `&`, `|`, `<`, `>`, `^`).
+
+### Fixed
+- **`{port}` placeholder**: `workerArgs` such as `--port {port}` are now expanded to the live port (plus `{motherPort}`); they were previously passed through literally.
+- Archived three stale duplicate report copies that kept `openReportCount` at `3` after they were resolved in alpha.1.
+
 ## [0.4.0-alpha.1] - 2026-12-09
 ### Added
 - **Live Manifest Auto-Discovery & SSE Push**:
