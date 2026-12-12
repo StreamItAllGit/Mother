@@ -18,7 +18,7 @@
   "openTaskCount": 10,
   "completedTaskCount": 31,
   "projectLead": "Stream",
-  "openReportCount": 0,
+  "openReportCount": 1,
   "isPublicRepo": true,
   "requireHumanReviewBeforePush": false,
   "discordPost": {
