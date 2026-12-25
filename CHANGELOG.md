@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning (`MAJOR.MINOR.PATCH`)](https://
 
 ## [Unreleased]
 
+
+### Changed
+- **Workspace Hygiene (`/clean` -- 2026-12-13)**: purged 20.60 MB of disposable caches; created version snapshot Mother-v0.4.0-alpha.2-2026-12-13.7z.
 ## [0.4.0-alpha.2] - 2026-12-12
 ### Added
 - **Manifest Validator (fail-closed)**:

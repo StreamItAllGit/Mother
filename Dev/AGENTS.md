@@ -1,5 +1,6 @@
 # Project Context: Mother
 
+- **Human-Authored Trial (2026-12-19–26):** Finalized code/art/models/public text are Stream-authored; Miles makes concepts/drafts & runs requested automation ([Std 20](file:///D:/Projects/Personal/_DevBible/20_AGENT_GOVERNANCE.md)).
 - **Role:** Universal Pluggable Shared Suite Daemon (`:5100`), Gateway & Watchdog (`v0.3.0 -> v0.4.0` Beta, `MPL-2.0`).
 - **Boundaries:** Code/tests live in `Dev\` (`APP_ISOLATED_TEST=1` isolated tests); canonical prod (`%LOCALAPPDATA%\Programs\StreamItAll\Mother\Mother\`), `Foundation\`, and Dev Bible standards are read-only.
 
